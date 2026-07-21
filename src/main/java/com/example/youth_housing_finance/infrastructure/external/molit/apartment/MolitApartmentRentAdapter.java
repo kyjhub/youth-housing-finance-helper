@@ -1,9 +1,11 @@
 package com.example.youth_housing_finance.infrastructure.external.molit.apartment;
 
+import com.example.youth_housing_finance.domain.model.BuildingType;
 import com.example.youth_housing_finance.domain.model.MarketPriceReference;
 import com.example.youth_housing_finance.domain.port.MarketPriceProvider;
 import com.example.youth_housing_finance.infrastructure.external.molit.LawdCode;
-import com.example.youth_housing_finance.infrastructure.external.molit.apartment.dto.MolitAptRentResponse.Item;
+import com.example.youth_housing_finance.infrastructure.external.molit.MolitRentAggregator;
+import com.example.youth_housing_finance.infrastructure.external.molit.apartment.dto.MolitAptRentItem;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -20,11 +22,11 @@ public class MolitApartmentRentAdapter implements MarketPriceProvider {
     private static final ZoneId KOREA_ZONE = ZoneId.of("Asia/Seoul");
 
     private final MolitAptRentClient client;
-    private final MolitAptRentAggregator aggregator;
+    private final MolitRentAggregator aggregator;
     private final int monthsBack;
 
-    public MolitApartmentRentAdapter(MolitAptRentClient client, MolitAptRentAggregator aggregator,
-                                     @Value("${app.molit.apartment-rent.months-back:3}") int monthsBack) {
+    public MolitApartmentRentAdapter(MolitAptRentClient client, MolitRentAggregator aggregator,
+                                     @Value("${app.molit.apartment-rent.months-back:4}") int monthsBack) {
         if (monthsBack < 1) {
             throw new IllegalArgumentException("months-back은 1 이상이어야 합니다");
         }
@@ -36,17 +38,17 @@ public class MolitApartmentRentAdapter implements MarketPriceProvider {
     @Override
     public List<MarketPriceReference> fetchAll() {
         YearMonth referenceMonth = YearMonth.now(KOREA_ZONE);
-        Map<LawdCode, List<Item>> itemsByLawdCode = new EnumMap<>(LawdCode.class);
+        Map<LawdCode, List<MolitAptRentItem>> itemsByLawdCode = new EnumMap<>(LawdCode.class);
 
         for (LawdCode lawdCode : LawdCode.values()) {
-            List<Item> items = new ArrayList<>();
+            List<MolitAptRentItem> items = new ArrayList<>();
             for (int offset = 0; offset < monthsBack; offset++) {
                 items.addAll(client.fetchAll(lawdCode.code(), referenceMonth.minusMonths(offset)));
             }
             itemsByLawdCode.put(lawdCode, items);
         }
 
-        return aggregator.aggregate(itemsByLawdCode, referenceMonth);
+        return aggregator.aggregate(itemsByLawdCode, referenceMonth, BuildingType.APARTMENT);
     }
 
     @Override
