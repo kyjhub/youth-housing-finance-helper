@@ -15,3 +15,5 @@ app:
   molit:
     apartment-rent:
       months-back: 4
+    officetel-rent:
+      months-back: 4

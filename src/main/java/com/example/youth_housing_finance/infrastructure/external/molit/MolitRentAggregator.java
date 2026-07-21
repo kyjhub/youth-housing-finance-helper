@@ -1,10 +1,8 @@
-package com.example.youth_housing_finance.infrastructure.external.molit.apartment;
+package com.example.youth_housing_finance.infrastructure.external.molit;
 
 import com.example.youth_housing_finance.domain.model.BuildingType;
 import com.example.youth_housing_finance.domain.model.HousingType;
 import com.example.youth_housing_finance.domain.model.MarketPriceReference;
-import com.example.youth_housing_finance.infrastructure.external.molit.LawdCode;
-import com.example.youth_housing_finance.infrastructure.external.molit.apartment.dto.MolitAptRentResponse.Item;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
@@ -16,12 +14,15 @@ import java.util.List;
 import java.util.Map;
 
 @Component
-public class MolitAptRentAggregator {
+public class MolitRentAggregator {
 
     private static final BigDecimal TEN_THOUSAND = new BigDecimal("10000");
 
-    public List<MarketPriceReference> aggregate(Map<LawdCode, List<Item>> itemsByLawdCode,
-                                                 YearMonth referenceMonth) {
+    public <T extends MolitRentItem> List<MarketPriceReference> aggregate(
+            Map<LawdCode, List<T>> itemsByLawdCode,
+            YearMonth referenceMonth,
+            BuildingType buildingType
+    ) {
         Map<GroupKey, Amounts> groups = new HashMap<>();
 
         itemsByLawdCode.forEach((lawdCode, items) -> items.forEach(item -> {
@@ -37,7 +38,7 @@ public class MolitAptRentAggregator {
                 .sorted(Map.Entry.comparingByKey())
                 .map(entry -> new MarketPriceReference(
                         entry.getKey().region(),
-                        BuildingType.APARTMENT,
+                        buildingType,
                         entry.getKey().housingType(),
                         referenceMonth,
                         median(entry.getValue().deposits),
