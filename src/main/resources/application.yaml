@@ -17,3 +17,7 @@ app:
       months-back: 4
     officetel-rent:
       months-back: 4
+    rowhouse-rent:
+      months-back: 4
+    detachedhouse-rent:
+      months-back: 4
