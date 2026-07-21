@@ -1,0 +1,56 @@
+package com.example.youth_housing_finance.infrastructure.external.molit.apartment;
+
+import com.example.youth_housing_finance.domain.model.MarketPriceReference;
+import com.example.youth_housing_finance.domain.port.MarketPriceProvider;
+import com.example.youth_housing_finance.infrastructure.external.molit.LawdCode;
+import com.example.youth_housing_finance.infrastructure.external.molit.apartment.dto.MolitAptRentResponse.Item;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
+import java.time.YearMonth;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+
+@Component
+public class MolitApartmentRentAdapter implements MarketPriceProvider {
+
+    private static final ZoneId KOREA_ZONE = ZoneId.of("Asia/Seoul");
+
+    private final MolitAptRentClient client;
+    private final MolitAptRentAggregator aggregator;
+    private final int monthsBack;
+
+    public MolitApartmentRentAdapter(MolitAptRentClient client, MolitAptRentAggregator aggregator,
+                                     @Value("${app.molit.apartment-rent.months-back:3}") int monthsBack) {
+        if (monthsBack < 1) {
+            throw new IllegalArgumentException("months-back은 1 이상이어야 합니다");
+        }
+        this.client = client;
+        this.aggregator = aggregator;
+        this.monthsBack = monthsBack;
+    }
+
+    @Override
+    public List<MarketPriceReference> fetchAll() {
+        YearMonth referenceMonth = YearMonth.now(KOREA_ZONE);
+        Map<LawdCode, List<Item>> itemsByLawdCode = new EnumMap<>(LawdCode.class);
+
+        for (LawdCode lawdCode : LawdCode.values()) {
+            List<Item> items = new ArrayList<>();
+            for (int offset = 0; offset < monthsBack; offset++) {
+                items.addAll(client.fetchAll(lawdCode.code(), referenceMonth.minusMonths(offset)));
+            }
+            itemsByLawdCode.put(lawdCode, items);
+        }
+
+        return aggregator.aggregate(itemsByLawdCode, referenceMonth);
+    }
+
+    @Override
+    public String sourceName() {
+        return "molit-apartment-rent";
+    }
+}
