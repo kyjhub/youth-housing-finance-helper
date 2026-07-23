@@ -12,6 +12,11 @@ spring:
     open-in-view: false
 
 app:
+  claude:
+    api-key: ${ANTHROPIC_API_KEY}
+    model: claude-haiku-4-5-20251001
+    housing-relevance:
+      batch-size: 25
   youth-policy:
     service-key: ${YOUTH_POLICY_API_KEY}
   data-go-kr:

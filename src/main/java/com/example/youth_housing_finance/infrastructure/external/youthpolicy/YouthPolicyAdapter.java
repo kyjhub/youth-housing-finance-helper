@@ -20,6 +20,7 @@ import com.example.youth_housing_finance.domain.rule.RegionRule;
 import com.example.youth_housing_finance.infrastructure.external.molit.LawdCode;
 import com.example.youth_housing_finance.infrastructure.external.youthpolicy.dto.YouthPolicyApiResponse;
 import com.example.youth_housing_finance.infrastructure.external.youthpolicy.dto.YouthPolicyItem;
+import com.example.youth_housing_finance.infrastructure.external.youthpolicy.relevance.HousingRelevanceClassifier;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -97,13 +98,15 @@ public class YouthPolicyAdapter implements PolicyDataPort {
 
     private final YouthPolicyClient client;
     private final YouthPolicyJpaRepository youthPolicyJpaRepository;
+    private final HousingRelevanceClassifier housingRelevanceClassifier;
 
     @Override
     public FetchResult fetch() {
-        List<YouthPolicyItem> items = fetchAllPages().stream()
+        List<YouthPolicyItem> candidates = fetchAllPages().stream()
                 .filter(this::hasClassification)
                 .filter(this::isCurrentlyOpen)
                 .toList();
+        List<YouthPolicyItem> items = housingRelevanceClassifier.filterRelevant(candidates);
 
         Map<String, EligibilityRule> eligibilityRules = items.stream().collect(Collectors.toUnmodifiableMap(
                 YouthPolicyItem::plcyNo,
