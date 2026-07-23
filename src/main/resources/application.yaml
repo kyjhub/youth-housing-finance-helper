@@ -2,14 +2,18 @@ spring:
   application:
     name: youth-housing-finance
   datasource:
-    url: jdbc:h2:mem:youth_housing_finance;DB_CLOSE_DELAY=-1
-    driver-class-name: org.h2.Driver
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:youth_housing_finance}
+    username: ${POSTGRES_USER:postgres}
+    password: ${POSTGRES_PASSWORD}
+    driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
       ddl-auto: update
     open-in-view: false
 
 app:
+  youth-policy:
+    service-key: ${YOUTH_POLICY_API_KEY}
   data-go-kr:
     service-key: ${DATA_GO_KR_SERVICE_KEY}
   molit:

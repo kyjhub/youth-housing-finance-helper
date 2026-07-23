@@ -11,10 +11,15 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 
 @Entity
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@AllArgsConstructor
 @Table(uniqueConstraints = @UniqueConstraint(
         name = "uk_market_price_reference_snapshot",
         columnNames = {"region", "building_type", "housing_type", "year_month"}
@@ -44,19 +49,6 @@ public class MarketPriceReferenceEntity {
 
     @Column(nullable = false, precision = 19, scale = 2)
     private BigDecimal medianMonthlyRent;
-
-    protected MarketPriceReferenceEntity() {
-    }
-
-    public MarketPriceReferenceEntity(String region, BuildingType buildingType, HousingType housingType,
-                                      String yearMonth, BigDecimal medianDeposit, BigDecimal medianMonthlyRent) {
-        this.region = region;
-        this.buildingType = buildingType;
-        this.housingType = housingType;
-        this.yearMonth = yearMonth;
-        this.medianDeposit = medianDeposit;
-        this.medianMonthlyRent = medianMonthlyRent;
-    }
 
     public Long getId() {
         return id;

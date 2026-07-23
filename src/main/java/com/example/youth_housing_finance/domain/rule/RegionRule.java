@@ -9,7 +9,7 @@ public class RegionRule implements EligibilityRule {
     private final Set<String> allowedRegions;
 
     public RegionRule(Set<String> allowedRegions) {
-        this.allowedRegions = allowedRegions;
+        this.allowedRegions = Set.copyOf(allowedRegions);
     }
 
     public RegionRule(String... allowedRegions) {

@@ -1,9 +1,11 @@
 package com.example.youth_housing_finance.infrastructure.external.financialproduct;
 
 import com.example.youth_housing_finance.domain.model.SupportProgram;
+import com.example.youth_housing_finance.domain.port.FetchResult;
 import com.example.youth_housing_finance.domain.port.PolicyDataPort;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 
@@ -17,21 +19,19 @@ import java.util.List;
  * 다른 {@link PolicyDataPort} 구현체(예: 온통청년 어댑터)와 완전히 동일하게 취급된다.
  */
 @Component
+@RequiredArgsConstructor
 public class FinancialProductSeedAdapter implements PolicyDataPort {
 
     private static final String SEED_PATH = "seed/financial-products.json";
 
     private final ObjectMapper objectMapper;
 
-    public FinancialProductSeedAdapter(ObjectMapper objectMapper) {
-        this.objectMapper = objectMapper;
-    }
-
     @Override
-    public List<SupportProgram> fetch() {
+    public FetchResult fetch() {
         try (InputStream in = new ClassPathResource(SEED_PATH).getInputStream()) {
-            return objectMapper.readValue(in, new TypeReference<List<SupportProgram>>() {
+            List<SupportProgram> programs = objectMapper.readValue(in, new TypeReference<List<SupportProgram>>() {
             });
+            return FetchResult.of(programs);
         } catch (IOException e) {
             throw new IllegalStateException("금융상품 시드 데이터를 읽을 수 없습니다: " + SEED_PATH, e);
         }

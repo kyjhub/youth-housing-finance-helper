@@ -5,6 +5,7 @@ import com.example.youth_housing_finance.domain.model.UserProfile;
 import com.example.youth_housing_finance.domain.rule.PolicyEligibilityRegistry;
 import com.example.youth_housing_finance.infrastructure.persistence.SupportProgramJpaRepository;
 import com.example.youth_housing_finance.infrastructure.persistence.SupportProgramMapper;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -15,15 +16,11 @@ import java.util.List;
  * 온통청년/금융상품/그 밖의 어떤 소스에서 왔는지 전혀 알지 못한다.
  */
 @Service
+@RequiredArgsConstructor
 public class PolicyRecommendEngine {
 
     private final SupportProgramJpaRepository repository;
     private final PolicyEligibilityRegistry eligibilityRegistry;
-
-    public PolicyRecommendEngine(SupportProgramJpaRepository repository, PolicyEligibilityRegistry eligibilityRegistry) {
-        this.repository = repository;
-        this.eligibilityRegistry = eligibilityRegistry;
-    }
 
     public List<SupportProgram> recommend(UserProfile profile) {
         return repository.findAll().stream()

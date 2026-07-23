@@ -6,8 +6,13 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Lob;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.NoArgsConstructor;
 
 @Entity
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@AllArgsConstructor
 public class SupportProgramEntity {
 
     @Id
@@ -30,22 +35,6 @@ public class SupportProgramEntity {
     private String requiredDocuments;
 
     private String sourceName;
-
-    protected SupportProgramEntity() {
-    }
-
-    public SupportProgramEntity(String programId, String name, ProgramCategory category, String description,
-                                 String eligibilitySummary, String applicationPeriod, String requiredDocuments,
-                                 String sourceName) {
-        this.programId = programId;
-        this.name = name;
-        this.category = category;
-        this.description = description;
-        this.eligibilitySummary = eligibilitySummary;
-        this.applicationPeriod = applicationPeriod;
-        this.requiredDocuments = requiredDocuments;
-        this.sourceName = sourceName;
-    }
 
     public String getProgramId() {
         return programId;

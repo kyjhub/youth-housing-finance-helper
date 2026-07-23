@@ -14,7 +14,7 @@ class FinancialProductSeedAdapterTest {
 
     @Test
     void 시드_JSON을_SupportProgram_목록으로_읽는다() {
-        List<SupportProgram> programs = adapter.fetch();
+        List<SupportProgram> programs = adapter.fetch().programs();
 
         assertThat(programs).extracting(SupportProgram::programId)
                 .contains("BEOTIMOK", "YOUTH_MONTHLY_RENT");

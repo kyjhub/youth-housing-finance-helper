@@ -8,6 +8,10 @@ public record UserProfile(
         BigDecimal cashAssets,
         String region,
         HouseholdType householdType,
-        HousingType desiredHousingType
+        HousingType desiredHousingType,
+        MarriageStatus marriageStatus,
+        EmploymentStatus employmentStatus,
+        EducationLevel educationLevel,
+        Major major
 ) {
 }
