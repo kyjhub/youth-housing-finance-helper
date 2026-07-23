@@ -1,9 +1,11 @@
 package com.example.youth_housing_finance.application;
 
-import com.example.youth_housing_finance.domain.model.SupportProgram;
+import com.example.youth_housing_finance.domain.port.FetchResult;
 import com.example.youth_housing_finance.domain.port.PolicyDataPort;
+import com.example.youth_housing_finance.domain.rule.PolicyEligibilityRegistry;
 import com.example.youth_housing_finance.infrastructure.persistence.SupportProgramJpaRepository;
 import com.example.youth_housing_finance.infrastructure.persistence.SupportProgramMapper;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
@@ -19,28 +21,26 @@ import java.util.List;
  */
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class ProgramSyncService implements ApplicationRunner {
 
     private final List<PolicyDataPort> policyDataPorts;
     private final SupportProgramJpaRepository repository;
-
-    public ProgramSyncService(List<PolicyDataPort> policyDataPorts, SupportProgramJpaRepository repository) {
-        this.policyDataPorts = policyDataPorts;
-        this.repository = repository;
-    }
+    private final PolicyEligibilityRegistry eligibilityRegistry;
 
     @Override
     public void run(ApplicationArguments args) {
         syncAll();
     }
 
-    @Scheduled(cron = "0 0 4 * * *")
+    @Scheduled(cron = "0 0 4 * * *", zone = "Asia/Seoul")
     public void syncAll() {
         for (PolicyDataPort port : policyDataPorts) {
             try {
-                List<SupportProgram> programs = port.fetch();
-                repository.saveAll(programs.stream().map(SupportProgramMapper::toEntity).toList());
-                log.info("[{}] {}건 적재 완료", port.sourceName(), programs.size());
+                FetchResult result = port.fetch();
+                result.eligibilityRules().forEach(eligibilityRegistry::register);
+                repository.saveAll(result.programs().stream().map(SupportProgramMapper::toEntity).toList());
+                log.info("[{}] {}건 적재 완료", port.sourceName(), result.programs().size());
             } catch (Exception e) {
                 log.error("[{}] 데이터 적재 실패, 다른 소스는 계속 진행합니다", port.sourceName(), e);
             }

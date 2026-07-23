@@ -11,6 +11,7 @@ public final class MarketPriceReferenceMapper {
 
     public static MarketPriceReferenceEntity toEntity(MarketPriceReference reference) {
         return new MarketPriceReferenceEntity(
+                null,
                 reference.region(),
                 reference.buildingType(),
                 reference.housingType(),

@@ -10,7 +10,7 @@ public class HouseholdTypeRule implements EligibilityRule {
     private final Set<HouseholdType> allowedHouseholdTypes;
 
     public HouseholdTypeRule(Set<HouseholdType> allowedHouseholdTypes) {
-        this.allowedHouseholdTypes = allowedHouseholdTypes;
+        this.allowedHouseholdTypes = Set.copyOf(allowedHouseholdTypes);
     }
 
     public HouseholdTypeRule(HouseholdType... allowedHouseholdTypes) {

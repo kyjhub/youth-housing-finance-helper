@@ -4,6 +4,7 @@ import com.example.youth_housing_finance.domain.model.MarketPriceReference;
 import com.example.youth_housing_finance.domain.port.MarketPriceProvider;
 import com.example.youth_housing_finance.infrastructure.persistence.MarketPriceReferenceJpaRepository;
 import com.example.youth_housing_finance.infrastructure.persistence.MarketPriceReferenceMapper;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -13,16 +14,11 @@ import java.util.List;
 
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class MarketPriceSyncService {
 
     private final List<MarketPriceProvider> providers;
     private final MarketPriceReferenceJpaRepository repository;
-
-    public MarketPriceSyncService(List<MarketPriceProvider> providers,
-                                  MarketPriceReferenceJpaRepository repository) {
-        this.providers = providers;
-        this.repository = repository;
-    }
 
     @Scheduled(cron = "${app.molit.apartment-rent.sync-cron:0 0 3 * * *}", zone = "Asia/Seoul")
     public void syncAll() {
