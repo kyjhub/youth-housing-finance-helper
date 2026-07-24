@@ -12,6 +12,8 @@ spring:
     open-in-view: false
 
 app:
+  finlife:
+    api-key: ${FINLIFE_API_KEY:${FINLIFE_FSS_API_KEY:}}
   claude:
     api-key: ${ANTHROPIC_API_KEY}
     model: claude-haiku-4-5-20251001

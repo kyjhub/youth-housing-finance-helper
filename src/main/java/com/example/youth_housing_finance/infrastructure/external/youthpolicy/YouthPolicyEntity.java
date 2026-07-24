@@ -1,8 +1,8 @@
 package com.example.youth_housing_finance.infrastructure.external.youthpolicy;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
-import jakarta.persistence.Lob;
 import lombok.*;
 
 @Entity
@@ -23,11 +23,11 @@ public class YouthPolicyEntity {
     private String plcyAprvSttsCd;
     private String plcyNm;
     private String plcyKywdNm;
-    @Lob
+    @Column(columnDefinition = "text")
     private String plcyExplnCn;
     private String lclsfNm;
     private String mclsfNm;
-    @Lob
+    @Column(columnDefinition = "text")
     private String plcySprtCn;
     private String sprvsnInstCd;
     private String sprvsnInstCdNm;
@@ -41,14 +41,14 @@ public class YouthPolicyEntity {
     private String bizPrdBgngYmd;
     private String bizPrdEndYmd;
     private String bizPrdEtcCn;
-    @Lob
+    @Column(columnDefinition = "text")
     private String plcyAplyMthdCn;
-    @Lob
+    @Column(columnDefinition = "text")
     private String srngMthdCn;
     private String aplyUrlAddr;
-    @Lob
+    @Column(columnDefinition = "text")
     private String sbmsnDcmntCn;
-    @Lob
+    @Column(columnDefinition = "text")
     private String etcMttrCn;
     private String refUrlAddr1;
     private String refUrlAddr2;
@@ -62,9 +62,9 @@ public class YouthPolicyEntity {
     private String earnMinAmt;
     private String earnMaxAmt;
     private String earnEtcCn;
-    @Lob
+    @Column(columnDefinition = "text")
     private String addAplyQlfcCndCn;
-    @Lob
+    @Column(columnDefinition = "text")
     private String ptcpPrpTrgtCn;
     private String inqCnt;
     private String rgtrInstCd;

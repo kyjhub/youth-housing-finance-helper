@@ -1,13 +1,12 @@
 package com.example.youth_housing_finance.domain.model;
 
-public record SupportProgram(
-        String programId,
+public record SeedFinancialProductRecommendation(
+        String productId,
         String name,
-        ProgramCategory category,
         String description,
         String eligibilitySummary,
         String applicationPeriod,
         String requiredDocuments,
-        String sourceName
+        String providerName
 ) {
 }
