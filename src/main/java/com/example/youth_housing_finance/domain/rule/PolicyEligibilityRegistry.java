@@ -1,46 +1,27 @@
 package com.example.youth_housing_finance.domain.rule;
 
 import com.example.youth_housing_finance.domain.model.UserProfile;
-import jakarta.annotation.PostConstruct;
 import org.springframework.stereotype.Component;
 
-import java.math.BigDecimal;
-import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * programId -&gt; EligibilityRule 매핑. 새 정책 자격요건 추가는 기존 규칙 클래스를 건드리지 않고
- * {@link #register} 호출 한 줄을 더하는 것으로 끝난다 (OCP).
- */
 @Component
 public class PolicyEligibilityRegistry {
 
-    private final Map<String, EligibilityRule> rules = new HashMap<>();
+    private final Map<String, Map<String, EligibilityRule>> rulesBySource = new ConcurrentHashMap<>();
 
     /**
-     * 아래 수치(나이/소득/자산/지역 조건)는 사용자가 확인해준 값이 아니라 Claude가 만든
-     * 미검증 placeholder다. 실제 온통청년/주택도시기금 공시 자격요건으로 교체하기 전까지는
-     * 이 서비스가 산출하는 매칭 결과를 신뢰하면 안 된다.
+     * 특정 소스의 규칙 전체를 원자적으로 교체한다. 이번 sync 결과에 없는 programId는
+     * 자연히 사라진다(삭제된 정책/상품의 규칙이 남는 문제 해결). ConcurrentHashMap.put은
+     * 원자적이라 동시에 들어오는 isEligible 조회가 교체 중간 상태를 보지 않는다.
      */
-    @PostConstruct
-    void init() {
-        register("BEOTIMOK",
-                new AgeRangeRule(19, 34)
-                        .and(new IncomeCeilingRule(new BigDecimal("50000000")))
-                        .and(new AssetCeilingRule(new BigDecimal("325000000")))
-        );
-        register("YOUTH_MONTHLY_RENT",
-                new AgeRangeRule(19, 34)
-                        .and(new IncomeCeilingRule(new BigDecimal("26000000")))
-                        .and(new RegionRule("서울", "경기", "인천"))
-        );
+    public void replaceSourceRules(String sourceName, Map<String, EligibilityRule> newRules) {
+        rulesBySource.put(sourceName, Map.copyOf(newRules));
     }
 
-    public void register(String programId, EligibilityRule rule) {
-        rules.put(programId, rule);
-    }
-
-    public boolean isEligible(String programId, UserProfile profile) {
-        return rules.getOrDefault(programId, p -> false).isSatisfiedBy(profile);
+    public boolean isEligible(String sourceName, String programId, UserProfile profile) {
+        EligibilityRule rule = rulesBySource.getOrDefault(sourceName, Map.of()).get(programId);
+        return rule == null || rule.isSatisfiedBy(profile);
     }
 }

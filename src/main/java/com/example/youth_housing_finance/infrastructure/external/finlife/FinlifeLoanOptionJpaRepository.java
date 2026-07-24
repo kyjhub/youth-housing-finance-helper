@@ -1,0 +1,11 @@
+package com.example.youth_housing_finance.infrastructure.external.finlife;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.Collection;
+import java.util.List;
+
+public interface FinlifeLoanOptionJpaRepository extends JpaRepository<FinlifeLoanOptionEntity, Long> {
+
+    List<FinlifeLoanOptionEntity> findAllByProduct_ProgramIdIn(Collection<String> programIds);
+}

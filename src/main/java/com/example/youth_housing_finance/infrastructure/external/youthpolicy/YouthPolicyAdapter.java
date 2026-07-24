@@ -4,10 +4,8 @@ import com.example.youth_housing_finance.domain.model.EducationLevel;
 import com.example.youth_housing_finance.domain.model.EmploymentStatus;
 import com.example.youth_housing_finance.domain.model.Major;
 import com.example.youth_housing_finance.domain.model.MarriageStatus;
-import com.example.youth_housing_finance.domain.model.ProgramCategory;
-import com.example.youth_housing_finance.domain.model.SupportProgram;
-import com.example.youth_housing_finance.domain.port.FetchResult;
-import com.example.youth_housing_finance.domain.port.PolicyDataPort;
+import com.example.youth_housing_finance.domain.port.ExternalDataSyncPort;
+import com.example.youth_housing_finance.domain.port.SyncResult;
 import com.example.youth_housing_finance.domain.rule.AgeRangeRule;
 import com.example.youth_housing_finance.domain.rule.EducationLevelRule;
 import com.example.youth_housing_finance.domain.rule.EligibilityRule;
@@ -40,10 +38,15 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import static com.example.youth_housing_finance.infrastructure.external.youthpolicy.YouthPolicyValueParser.parseDecimal;
+import static com.example.youth_housing_finance.infrastructure.external.youthpolicy.YouthPolicyValueParser.parseInteger;
+
 @Component
 @Slf4j
 @RequiredArgsConstructor
-public class YouthPolicyAdapter implements PolicyDataPort {
+public class YouthPolicyAdapter implements ExternalDataSyncPort {
+
+    public static final String SOURCE_NAME = "youth-policy-api";
 
     private static final int PAGE_SIZE = 10;
     private static final BigDecimal TEN_THOUSAND = new BigDecimal("10000");
@@ -101,7 +104,7 @@ public class YouthPolicyAdapter implements PolicyDataPort {
     private final HousingRelevanceClassifier housingRelevanceClassifier;
 
     @Override
-    public FetchResult fetch() {
+    public SyncResult sync() {
         List<YouthPolicyItem> candidates = fetchAllPages().stream()
                 .filter(this::hasClassification)
                 .filter(this::isCurrentlyOpen)
@@ -113,15 +116,14 @@ public class YouthPolicyAdapter implements PolicyDataPort {
                 this::createEligibilityRule,
                 (first, ignored) -> first
         ));
-        List<SupportProgram> programs = items.stream().map(this::toSupportProgram).toList();
         persistDetails(items);
 
-        return new FetchResult(programs, eligibilityRules);
+        return new SyncResult(items.size(), eligibilityRules);
     }
 
     @Override
     public String sourceName() {
-        return "youth-policy-api";
+        return SOURCE_NAME;
     }
 
     private List<YouthPolicyItem> fetchAllPages() {
@@ -185,19 +187,6 @@ public class YouthPolicyAdapter implements PolicyDataPort {
         }
     }
 
-    private SupportProgram toSupportProgram(YouthPolicyItem item) {
-        return new SupportProgram(
-                item.plcyNo(),
-                item.plcyNm(),
-                ProgramCategory.POLICY,
-                item.plcyExplnCn(),
-                joinNonBlank(item.earnEtcCn(), item.addAplyQlfcCndCn()),
-                item.aplyYmd(),
-                item.sbmsnDcmntCn(),
-                sourceName()
-        );
-    }
-
     private EligibilityRule createEligibilityRule(YouthPolicyItem item) {
         EligibilityRule combined = profile -> true;
 
@@ -220,6 +209,7 @@ public class YouthPolicyAdapter implements PolicyDataPort {
             }
         }
 
+        // 지역 규칙
         if (hasText(item.zipCd())) {
             Set<String> regions = parseCodes(item.zipCd()).stream()
                     .map(LAWD_CODES::get)
@@ -234,10 +224,10 @@ public class YouthPolicyAdapter implements PolicyDataPort {
             }
         }
 
-        combined = addMarriageRule(combined, item.mrgSttsCd());
-        combined = addEmploymentRule(combined, item.jobCd());
-        combined = addEducationRule(combined, item.schoolCd());
-        return addMajorRule(combined, item.plcyMajorCd());
+        combined = addMarriageRule(combined, item.mrgSttsCd());     // 혼인여부 규칙
+        combined = addEmploymentRule(combined, item.jobCd());       // 직업 규칙
+        combined = addEducationRule(combined, item.schoolCd());     // 학력 규칙
+        return addMajorRule(combined, item.plcyMajorCd());          // 전공 규칙
     }
 
     private EligibilityRule addMarriageRule(EligibilityRule combined, String rawCodes) {
@@ -278,34 +268,6 @@ public class YouthPolicyAdapter implements PolicyDataPort {
                 .map(String::trim)
                 .filter(this::hasText)
                 .collect(Collectors.toCollection(LinkedHashSet::new));
-    }
-
-    private Integer parseInteger(String value, String policyNumber, String fieldName) {
-        if (!hasText(value)) {
-            return null;
-        }
-        try {
-            return Integer.valueOf(value.trim());
-        } catch (NumberFormatException e) {
-            log.warn("온통청년 숫자 필드 무시. plcyNo={}, field={}, value={}", policyNumber, fieldName, value);
-            return null;
-        }
-    }
-
-    private BigDecimal parseDecimal(String value, String policyNumber, String fieldName) {
-        if (!hasText(value)) {
-            return null;
-        }
-        try {
-            return new BigDecimal(value.replace(",", "").trim());
-        } catch (NumberFormatException e) {
-            log.warn("온통청년 숫자 필드 무시. plcyNo={}, field={}, value={}", policyNumber, fieldName, value);
-            return null;
-        }
-    }
-
-    private String joinNonBlank(String... values) {
-        return Arrays.stream(values).filter(this::hasText).map(String::trim).collect(Collectors.joining("\n"));
     }
 
     private boolean hasText(String value) {
