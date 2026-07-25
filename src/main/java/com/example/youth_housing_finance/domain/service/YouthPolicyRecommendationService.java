@@ -2,8 +2,10 @@ package com.example.youth_housing_finance.domain.service;
 
 import com.example.youth_housing_finance.domain.model.UserProfile;
 import com.example.youth_housing_finance.domain.model.YouthPolicyApplication;
+import com.example.youth_housing_finance.domain.model.YouthPolicyBusinessPeriod;
 import com.example.youth_housing_finance.domain.model.YouthPolicyEligibility;
 import com.example.youth_housing_finance.domain.model.YouthPolicyRecommendation;
+import com.example.youth_housing_finance.domain.model.YouthPolicySupportScale;
 import com.example.youth_housing_finance.domain.rule.PolicyEligibilityRegistry;
 import com.example.youth_housing_finance.infrastructure.external.youthpolicy.YouthPolicyEntity;
 import com.example.youth_housing_finance.infrastructure.external.youthpolicy.YouthPolicyAdapter;
@@ -13,6 +15,7 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.stream.Stream;
 
 import static com.example.youth_housing_finance.infrastructure.external.youthpolicy.YouthPolicyValueParser.joinNonBlank;
 import static com.example.youth_housing_finance.infrastructure.external.youthpolicy.YouthPolicyValueParser.parseDecimal;
@@ -56,6 +59,7 @@ public class YouthPolicyRecommendationService {
         return new YouthPolicyRecommendation(
                 entity.getPlcyNo(),
                 entity.getPlcyNm(),
+                nullableJoin(" > ", entity.getLclsfNm(), entity.getMclsfNm()),
                 entity.getPlcyExplnCn(),
                 entity.getPlcySprtCn(),
                 new YouthPolicyEligibility(
@@ -63,14 +67,28 @@ public class YouthPolicyRecommendationService {
                         maximumAge,
                         minimumAnnualIncome,
                         maximumAnnualIncome,
-                        joinNonBlank(entity.getEarnEtcCn(), entity.getAddAplyQlfcCndCn())
+                        joinNonBlank(entity.getEarnEtcCn(), entity.getAddAplyQlfcCndCn()),
+                        blankToNull(entity.getPtcpPrpTrgtCn())
+                ),
+                new YouthPolicySupportScale(
+                        parseInteger(entity.getSprtSclCnt(), entity.getPlcyNo(), "sprtSclCnt"),
+                        isYes(entity.getSprtSclLmtYn()),
+                        isYes(entity.getSprtArvlSeqYn())
+                ),
+                new YouthPolicyBusinessPeriod(
+                        blankToNull(entity.getBizPrdBgngYmd()),
+                        blankToNull(entity.getBizPrdEndYmd()),
+                        blankToNull(entity.getBizPrdEtcCn())
                 ),
                 new YouthPolicyApplication(
                         entity.getAplyYmd(),
                         entity.getPlcyAplyMthdCn(),
+                        entity.getSrngMthdCn(),
                         entity.getAplyUrlAddr(),
                         entity.getSbmsnDcmntCn()
                 ),
+                nonBlankValues(entity.getRefUrlAddr1(), entity.getRefUrlAddr2()),
+                blankToNull(entity.getEtcMttrCn()),
                 providerName(entity)
         );
     }
@@ -83,6 +101,30 @@ public class YouthPolicyRecommendationService {
         return hasText(entity.getOperInstCdNm())
                 ? entity.getOperInstCdNm()
                 : entity.getSprvsnInstCdNm();
+    }
+
+    private String nullableJoin(String delimiter, String... values) {
+        String joined = Stream.of(values)
+                .filter(this::hasText)
+                .map(String::trim)
+                .reduce((left, right) -> left + delimiter + right)
+                .orElse(null);
+        return blankToNull(joined);
+    }
+
+    private List<String> nonBlankValues(String... values) {
+        return Stream.of(values)
+                .filter(this::hasText)
+                .map(String::trim)
+                .toList();
+    }
+
+    private String blankToNull(String value) {
+        return hasText(value) ? value.trim() : null;
+    }
+
+    private boolean isYes(String value) {
+        return "Y".equalsIgnoreCase(value);
     }
 
     private boolean hasText(String value) {

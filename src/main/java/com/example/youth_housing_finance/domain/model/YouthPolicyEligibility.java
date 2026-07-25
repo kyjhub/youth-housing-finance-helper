@@ -7,6 +7,7 @@ public record YouthPolicyEligibility(
         Integer maximumAge,
         BigDecimal minimumAnnualIncome,
         BigDecimal maximumAnnualIncome,
-        String additionalConditions
+        String additionalConditions,
+        String exclusionConditions
 ) {
 }
