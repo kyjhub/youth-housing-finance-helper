@@ -1,0 +1,85 @@
+[
+  {
+    "id": "nhuf-youth-guaranteed-monthly-rent-v1",
+    "productId": "NHUF_YOUTH_GUARANTEED_MONTHLY_RENT",
+    "version": 1,
+    "ruleDefinition": {
+      "type": "ALL_OF",
+      "children": [
+        {
+          "type": "ALL_OF",
+          "category": "APPLICANT",
+          "children": [
+            {
+              "type": "CONDITION",
+              "field": "AGE",
+              "operator": "BETWEEN",
+              "expectedValue": {
+                "min": 19,
+                "max": 34
+              }
+            },
+            {
+              "type": "CONDITION",
+              "field": "ANNUAL_INCOME",
+              "operator": "LTE",
+              "expectedValue": 50000000
+            },
+            {
+              "type": "CONDITION",
+              "field": "NET_ASSET",
+              "operator": "LTE",
+              "expectedValue": 345000000
+            },
+            {
+              "type": "CONDITION",
+              "field": "ALL_HOUSEHOLD_MEMBERS_HOMELESS",
+              "operator": "EQ",
+              "expectedValue": true
+            },
+            {
+              "type": "CONDITION",
+              "field": "CURRENT_HOUSEHOLD_ROLE",
+              "operator": "IN",
+              "expectedValue": [
+                "HEAD",
+                "EXPECTED_HEAD"
+              ]
+            },
+            {
+              "type": "CONDITION",
+              "field": "IS_SINGLE_HOUSEHOLD_HEAD",
+              "operator": "EQ",
+              "expectedValue": true
+            }
+          ]
+        },
+        {
+          "type": "ALL_OF",
+          "category": "TARGET_HOUSE",
+          "children": [
+            {
+              "type": "CONDITION",
+              "field": "TARGET_HOUSE_EXCLUSIVE_AREA",
+              "operator": "LTE",
+              "expectedValue": 60
+            },
+            {
+              "type": "CONDITION",
+              "field": "TARGET_HOUSE_DEPOSIT",
+              "operator": "LTE",
+              "expectedValue": 65000000
+            },
+            {
+              "type": "CONDITION",
+              "field": "TARGET_HOUSE_MONTHLY_RENT",
+              "operator": "LTE",
+              "expectedValue": 700000
+            }
+          ]
+        }
+      ]
+    },
+    "cautionText": "중복대출, 임대차계약, 신용도 등 추가 조건은 공식 안내와 취급은행에서 확인해야 합니다."
+  }
+]
