@@ -1,5 +1,6 @@
 package com.example.youth_housing_finance.infrastructure.persistence.loan;
 
+import com.example.youth_housing_finance.domain.loan.model.LegalDongCode;
 import com.example.youth_housing_finance.domain.loan.model.LoanApplicationScenario;
 
 import java.util.Objects;
@@ -18,7 +19,10 @@ public final class LoanApplicationScenarioMapper {
                 entity.getContractType(),
                 entity.getHousingType(),
                 entity.getReferenceTransactionId(),
-                entity.getDesiredRegionCode(),
+                new LegalDongCode(
+                        entity.getDesiredRegion().getCode(),
+                        entity.getDesiredRegion().getName()),
+                entity.getTargetHouseUrbanAreaStatus(),
                 entity.getDeposit(),
                 entity.getMonthlyRent(),
                 entity.getMaintenanceFee(),

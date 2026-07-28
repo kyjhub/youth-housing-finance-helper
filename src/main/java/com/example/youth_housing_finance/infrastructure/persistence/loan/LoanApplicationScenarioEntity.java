@@ -3,6 +3,7 @@ package com.example.youth_housing_finance.infrastructure.persistence.loan;
 import com.example.youth_housing_finance.domain.loan.model.LoanContractType;
 import com.example.youth_housing_finance.domain.loan.model.HousingType;
 import com.example.youth_housing_finance.domain.loan.model.PublicRentalStatus;
+import com.example.youth_housing_finance.domain.loan.model.UrbanAreaStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -51,8 +52,13 @@ public class LoanApplicationScenarioEntity {
     @Column
     private Long referenceTransactionId;
 
-    @Column(nullable = false, length = 10)
-    private String desiredRegionCode;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "desired_region_code", nullable = false)
+    private LegalDongCodeEntity desiredRegion;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private UrbanAreaStatus targetHouseUrbanAreaStatus;
 
     @Column(nullable = false, precision = 19, scale = 2)
     private BigDecimal deposit;
