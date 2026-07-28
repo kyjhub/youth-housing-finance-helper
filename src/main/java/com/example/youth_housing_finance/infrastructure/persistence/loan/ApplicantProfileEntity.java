@@ -37,7 +37,7 @@ public class ApplicantProfileEntity {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
-    private ApplicantMarriageStatus maritalStatus;
+    private ApplicantMarriageStatus maritalStatus;      // 결혼, 결혼예정, 미혼
 
     private Integer marriageDurationMonths; //null값 때문에 wrapper 클래스 사용
 
@@ -45,7 +45,7 @@ public class ApplicantProfileEntity {
     @Column(nullable = false, length = 20)
     private HouseholdRole householdRole;
 
-    private Boolean singleHouseholdHead;
+    private Boolean singleHouseholdHead;    // 세대주, 예비 세대주 모두 이것으로 단독세대주인지 판단
 
     private Boolean allHouseholdMembersHomeless;
 
