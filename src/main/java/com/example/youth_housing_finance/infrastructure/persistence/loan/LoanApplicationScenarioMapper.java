@@ -28,7 +28,6 @@ public final class LoanApplicationScenarioMapper {
                 entity.getMaintenanceFee(),
                 entity.getExclusiveArea(),
                 entity.getRequestedLoanAmount(),
-                entity.getTargetHousePublicRentalStatus(),
                 entity.getCreatedAt()
         );
     }

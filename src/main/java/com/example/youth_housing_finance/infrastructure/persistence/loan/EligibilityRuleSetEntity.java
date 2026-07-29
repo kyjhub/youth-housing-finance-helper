@@ -1,6 +1,6 @@
 package com.example.youth_housing_finance.infrastructure.persistence.loan;
 
-import com.example.youth_housing_finance.domain.loan.model.HousingType;
+import com.example.youth_housing_finance.domain.loan.model.LoanHousingType;
 import com.fasterxml.jackson.databind.JsonNode;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
@@ -55,7 +55,7 @@ public class EligibilityRuleSetEntity {
     @Enumerated(EnumType.STRING)
     @Column(name = "housing_type", nullable = false, length = 20)
     @Builder.Default
-    private Set<HousingType> supportedHousingTypes = new HashSet<>();
+    private Set<LoanHousingType> supportedHousingTypes = new HashSet<>();
 
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "rule_definition", nullable = false, columnDefinition = "jsonb")

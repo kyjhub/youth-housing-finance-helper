@@ -7,7 +7,7 @@ public record LoanApplicationScenario(
         Long id,
         Long applicantProfileId,
         LoanContractType contractType,
-        HousingType housingType,
+        LoanHousingType housingType,
         Long referenceTransactionId,
         LegalDongCode desiredRegion,
         UrbanAreaStatus targetHouseUrbanAreaStatus,
@@ -16,7 +16,6 @@ public record LoanApplicationScenario(
         BigDecimal maintenanceFee,
         BigDecimal exclusiveArea,
         BigDecimal requestedLoanAmount,
-        PublicRentalStatus targetHousePublicRentalStatus,
         Instant createdAt
 ) {
 }

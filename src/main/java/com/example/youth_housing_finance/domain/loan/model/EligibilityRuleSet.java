@@ -8,7 +8,7 @@ public record EligibilityRuleSet(
         String id,
         String productId,
         Integer version,
-        Set<HousingType> supportedHousingTypes,
+        Set<LoanHousingType> supportedHousingTypes,
         JsonNode ruleDefinition,
         String cautionText
 ) {

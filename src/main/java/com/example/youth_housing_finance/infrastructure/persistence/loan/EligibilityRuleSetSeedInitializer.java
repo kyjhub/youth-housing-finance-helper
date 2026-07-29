@@ -1,6 +1,6 @@
 package com.example.youth_housing_finance.infrastructure.persistence.loan;
 
-import com.example.youth_housing_finance.domain.loan.model.HousingType;
+import com.example.youth_housing_finance.domain.loan.model.LoanHousingType;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -67,7 +67,7 @@ public class EligibilityRuleSetSeedInitializer implements ApplicationRunner {
             String id,
             String productId,
             Integer version,
-            Set<HousingType> supportedHousingTypes,
+            Set<LoanHousingType> supportedHousingTypes,
             JsonNode ruleDefinition,
             String cautionText
     ) {
