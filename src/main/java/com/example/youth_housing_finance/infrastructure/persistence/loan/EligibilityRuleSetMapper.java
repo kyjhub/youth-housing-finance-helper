@@ -14,8 +14,9 @@ public final class EligibilityRuleSetMapper {
 
         return new EligibilityRuleSet(
                 entity.getId(),
-                entity.getProductId(),
+                entity.getProduct().getId(),
                 entity.getVersion(),
+                entity.getSupportedHousingTypes(),
                 entity.getRuleDefinition(),
                 entity.getCautionText()
         );

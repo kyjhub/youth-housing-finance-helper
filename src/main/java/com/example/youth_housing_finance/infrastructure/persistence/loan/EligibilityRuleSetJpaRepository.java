@@ -7,7 +7,7 @@ import java.util.Optional;
 public interface EligibilityRuleSetJpaRepository
         extends JpaRepository<EligibilityRuleSetEntity, String> {
 
-    Optional<EligibilityRuleSetEntity> findByProductIdAndVersion(
+    Optional<EligibilityRuleSetEntity> findByProduct_IdAndVersion(
             String productId,
             Integer version);
 }
