@@ -52,6 +52,8 @@ public class ApplicantProfileEntity {
     @Column(nullable = false, precision = 19, scale = 2)
     private BigDecimal annualIncome;
 
+    private Boolean dualIncomeHousehold;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 40)
     private ApplicantEmploymentStatus employmentStatus;

@@ -14,6 +14,7 @@ public record LoanApplicantProfile(
         Boolean singleHouseholdHead,
         Boolean allHouseholdMembersHomeless,
         BigDecimal annualIncome,
+        Boolean dualIncomeHousehold,
         ApplicantEmploymentStatus employmentStatus,
         Integer employmentDurationMonths,
         BigDecimal totalAsset,

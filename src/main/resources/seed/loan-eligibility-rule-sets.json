@@ -3,6 +3,10 @@
     "id": "nhuf-youth-guaranteed-monthly-rent-v1",
     "productId": "NHUF_YOUTH_GUARANTEED_MONTHLY_RENT",
     "version": 1,
+    "supportedHousingTypes": [
+      "JEONSE",
+      "WOLSE"
+    ],
     "ruleDefinition": {
       "type": "ALL_OF",
       "children": [
@@ -86,6 +90,9 @@
     "id": "nhuf-youth-beotimok-jeonse-v1",
     "productId": "NHUF_YOUTH_BEOTIMOK_JEONSE",
     "version": 1,
+    "supportedHousingTypes": [
+      "JEONSE"
+    ],
     "ruleDefinition": {
       "type": "ALL_OF",
       "children": [
@@ -240,12 +247,15 @@
         }
       ]
     },
-    "cautionText": "중복대출, 임대차계약, 신용도 등 추가 조건은 공식 안내와 취급은행에서 확인해야 합니다."
+    "cautionText": "자녀의 나이는 만19세 미만입니다. 혁신도시 이전 공공기관 종사자 또는 재개발구역 이주 세입자에 해당하면 별도 소득 기준이 적용될 수 있습니다. 중복대출, 임대차계약, 신용도 등 추가 조건은 공식 안내와 취급은행에서 확인해야 합니다."
   },
   {
     "id": "nhuf-newlywed-jeonse-v1",
     "productId": "NHUF_NEWLYWED_JEONSE",
     "version": 1,
+    "supportedHousingTypes": [
+      "JEONSE"
+    ],
     "ruleDefinition": {
       "type": "ALL_OF",
       "children": [
@@ -386,5 +396,651 @@
       ]
     },
     "cautionText": "중복대출, 임대차계약, 신용도 등 추가 조건은 공식 안내와 취급은행에서 확인해야 합니다."
+  },
+  {
+    "id": "nhuf-newborn-special-beotimok-v1",
+    "productId": "NHUF_NEWBORN_SPECIAL_BEOTIMOK",
+    "version": 1,
+    "supportedHousingTypes": [
+      "JEONSE"
+    ],
+    "ruleDefinition": {
+      "type": "ALL_OF",
+      "children": [
+        {
+          "type": "ALL_OF",
+          "category": "APPLICANT",
+          "children": [
+            {
+              "type": "CONDITION",
+              "field": "NET_ASSET",
+              "operator": "LTE",
+              "expectedValue": 345000000
+            },
+            {
+              "type": "CONDITION",
+              "field": "ALL_HOUSEHOLD_MEMBERS_HOMELESS",
+              "operator": "EQ",
+              "expectedValue": true
+            },
+            {
+              "type": "CONDITION",
+              "field": "CURRENT_HOUSEHOLD_ROLE",
+              "operator": "IN",
+              "expectedValue": [
+                "HEAD",
+                "EXPECTED_HEAD"
+              ]
+            },
+            {
+              "type": "CONDITION",
+              "field": "YOUNGEST_CHILD_BIRTH_DATE",
+              "operator": "GTE",
+              "expectedValue": "2023-01-01"
+            },
+            {
+              "type": "CONDITION",
+              "field": "YOUNGEST_CHILD_BIRTH_DATE",
+              "operator": "WITHIN_YEARS",
+              "expectedValue": 2
+            },
+            {
+              "type": "ANY_OF",
+              "category": "INCOME",
+              "children": [
+                {
+                  "type": "CONDITION",
+                  "field": "ANNUAL_INCOME",
+                  "operator": "LTE",
+                  "expectedValue": 130000000
+                },
+                {
+                  "type": "ALL_OF",
+                  "children": [
+                    {
+                      "type": "CONDITION",
+                      "field": "IS_DUAL_INCOME_HOUSEHOLD",
+                      "operator": "EQ",
+                      "expectedValue": true
+                    },
+                    {
+                      "type": "CONDITION",
+                      "field": "ANNUAL_INCOME",
+                      "operator": "LTE",
+                      "expectedValue": 200000000
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "ANY_OF",
+          "category": "TARGET_HOUSE",
+          "children": [
+            {
+              "type": "ALL_OF",
+              "category": "METROPOLITAN",
+              "children": [
+                {
+                  "type": "CONDITION",
+                  "field": "TARGET_HOUSE_IS_METROPOLITAN",
+                  "operator": "EQ",
+                  "expectedValue": true
+                },
+                {
+                  "type": "CONDITION",
+                  "field": "TARGET_HOUSE_EXCLUSIVE_AREA",
+                  "operator": "LTE",
+                  "expectedValue": 85
+                },
+                {
+                  "type": "CONDITION",
+                  "field": "TARGET_HOUSE_DEPOSIT",
+                  "operator": "LTE",
+                  "expectedValue": 500000000
+                }
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "category": "NON_METROPOLITAN",
+              "children": [
+                {
+                  "type": "CONDITION",
+                  "field": "TARGET_HOUSE_IS_METROPOLITAN",
+                  "operator": "EQ",
+                  "expectedValue": false
+                },
+                {
+                  "type": "CONDITION",
+                  "field": "TARGET_HOUSE_DEPOSIT",
+                  "operator": "LTE",
+                  "expectedValue": 400000000
+                },
+                {
+                  "type": "ANY_OF",
+                  "category": "AREA",
+                  "children": [
+                    {
+                      "type": "CONDITION",
+                      "field": "TARGET_HOUSE_EXCLUSIVE_AREA",
+                      "operator": "LTE",
+                      "expectedValue": 85
+                    },
+                    {
+                      "type": "ALL_OF",
+                      "children": [
+                        {
+                          "type": "CONDITION",
+                          "field": "TARGET_HOUSE_IS_EUP_MYEON",
+                          "operator": "EQ",
+                          "expectedValue": true
+                        },
+                        {
+                          "type": "CONDITION",
+                          "field": "TARGET_HOUSE_URBAN_AREA_STATUS",
+                          "operator": "EQ",
+                          "expectedValue": "NON_URBAN"
+                        },
+                        {
+                          "type": "CONDITION",
+                          "field": "TARGET_HOUSE_EXCLUSIVE_AREA",
+                          "operator": "LTE",
+                          "expectedValue": 100
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "cautionText": "자녀의 나이는 만19세 미만입니다. 입양가구, 중복대출, 임대차계약, 신용도 등 추가 조건은 공식 안내와 취급은행에서 확인해야 합니다."
+  },
+  {
+    "id": "nhuf-beotimok-jeonse-v1",
+    "productId": "NHUF_BEOTIMOK_JEONSE",
+    "version": 1,
+    "supportedHousingTypes": [
+      "JEONSE"
+    ],
+    "ruleDefinition": {
+      "type": "ALL_OF",
+      "children": [
+        {
+          "type": "ALL_OF",
+          "category": "APPLICANT",
+          "children": [
+            {
+              "type": "CONDITION",
+              "field": "NET_ASSET",
+              "operator": "LTE",
+              "expectedValue": 345000000
+            },
+            {
+              "type": "CONDITION",
+              "field": "ALL_HOUSEHOLD_MEMBERS_HOMELESS",
+              "operator": "EQ",
+              "expectedValue": true
+            },
+            {
+              "type": "CONDITION",
+              "field": "CURRENT_HOUSEHOLD_ROLE",
+              "operator": "IN",
+              "expectedValue": [
+                "HEAD",
+                "EXPECTED_HEAD"
+              ]
+            },
+            {
+              "type": "ANY_OF",
+              "category": "INCOME",
+              "children": [
+                {
+                  "type": "CONDITION",
+                  "field": "ANNUAL_INCOME",
+                  "operator": "LTE",
+                  "expectedValue": 50000000
+                },
+                {
+                  "type": "ALL_OF",
+                  "category": "NEWLYWED",
+                  "children": [
+                    {
+                      "type": "CONDITION",
+                      "field": "MARITAL_STATUS",
+                      "operator": "IN",
+                      "expectedValue": [
+                        "MARRIED",
+                        "ENGAGED"
+                      ]
+                    },
+                    {
+                      "type": "CONDITION",
+                      "field": "MARRIAGE_DURATION_MONTHS",
+                      "operator": "BETWEEN",
+                      "expectedValue": {
+                        "min": -3,
+                        "max": 84
+                      }
+                    },
+                    {
+                      "type": "CONDITION",
+                      "field": "ANNUAL_INCOME",
+                      "operator": "LTE",
+                      "expectedValue": 75000000
+                    }
+                  ]
+                },
+                {
+                  "type": "ALL_OF",
+                  "category": "MULTI_CHILD",
+                  "children": [
+                    {
+                      "type": "CONDITION",
+                      "field": "CHILD_COUNT",
+                      "operator": "GTE",
+                      "expectedValue": 2
+                    },
+                    {
+                      "type": "CONDITION",
+                      "field": "ANNUAL_INCOME",
+                      "operator": "LTE",
+                      "expectedValue": 60000000
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "ANY_OF",
+          "category": "TARGET_HOUSE",
+          "children": [
+            {
+              "type": "ALL_OF",
+              "category": "METROPOLITAN",
+              "children": [
+                {
+                  "type": "CONDITION",
+                  "field": "TARGET_HOUSE_IS_METROPOLITAN",
+                  "operator": "EQ",
+                  "expectedValue": true
+                },
+                {
+                  "type": "CONDITION",
+                  "field": "TARGET_HOUSE_EXCLUSIVE_AREA",
+                  "operator": "LTE",
+                  "expectedValue": 85
+                },
+                {
+                  "type": "ANY_OF",
+                  "category": "DEPOSIT",
+                  "children": [
+                    {
+                      "type": "CONDITION",
+                      "field": "TARGET_HOUSE_DEPOSIT",
+                      "operator": "LTE",
+                      "expectedValue": 300000000
+                    },
+                    {
+                      "type": "ALL_OF",
+                      "children": [
+                        {
+                          "type": "CONDITION",
+                          "field": "CHILD_COUNT",
+                          "operator": "GTE",
+                          "expectedValue": 2
+                        },
+                        {
+                          "type": "CONDITION",
+                          "field": "TARGET_HOUSE_DEPOSIT",
+                          "operator": "LTE",
+                          "expectedValue": 400000000
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "category": "NON_METROPOLITAN",
+              "children": [
+                {
+                  "type": "CONDITION",
+                  "field": "TARGET_HOUSE_IS_METROPOLITAN",
+                  "operator": "EQ",
+                  "expectedValue": false
+                },
+                {
+                  "type": "ANY_OF",
+                  "category": "AREA",
+                  "children": [
+                    {
+                      "type": "CONDITION",
+                      "field": "TARGET_HOUSE_EXCLUSIVE_AREA",
+                      "operator": "LTE",
+                      "expectedValue": 85
+                    },
+                    {
+                      "type": "ALL_OF",
+                      "children": [
+                        {
+                          "type": "CONDITION",
+                          "field": "TARGET_HOUSE_IS_EUP_MYEON",
+                          "operator": "EQ",
+                          "expectedValue": true
+                        },
+                        {
+                          "type": "CONDITION",
+                          "field": "TARGET_HOUSE_URBAN_AREA_STATUS",
+                          "operator": "EQ",
+                          "expectedValue": "NON_URBAN"
+                        },
+                        {
+                          "type": "CONDITION",
+                          "field": "TARGET_HOUSE_EXCLUSIVE_AREA",
+                          "operator": "LTE",
+                          "expectedValue": 100
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "ANY_OF",
+                  "category": "DEPOSIT",
+                  "children": [
+                    {
+                      "type": "CONDITION",
+                      "field": "TARGET_HOUSE_DEPOSIT",
+                      "operator": "LTE",
+                      "expectedValue": 200000000
+                    },
+                    {
+                      "type": "ALL_OF",
+                      "children": [
+                        {
+                          "type": "CONDITION",
+                          "field": "CHILD_COUNT",
+                          "operator": "GTE",
+                          "expectedValue": 2
+                        },
+                        {
+                          "type": "CONDITION",
+                          "field": "TARGET_HOUSE_DEPOSIT",
+                          "operator": "LTE",
+                          "expectedValue": 300000000
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "cautionText": "자녀의 나이는 만19세 미만입니다. 혁신도시 이전 공공기관 종사자 또는 재개발구역 이주 세입자에 해당하면 별도 소득 기준이 적용될 수 있습니다. 중복대출, 임대차계약, 신용도 등 추가 조건은 공식 안내와 취급은행에서 확인해야 합니다."
+  },
+  {
+    "id": "nhuf-housing-stability-monthly-rent-preferential-v1",
+    "productId": "NHUF_HOUSING_STABILITY_MONTHLY_RENT_PREFERENTIAL",
+    "version": 1,
+    "supportedHousingTypes": [
+      "WOLSE"
+    ],
+    "ruleDefinition": {
+      "type": "ALL_OF",
+      "children": [
+        {
+          "type": "ALL_OF",
+          "category": "APPLICANT",
+          "children": [
+            {
+              "type": "CONDITION",
+              "field": "NET_ASSET",
+              "operator": "LTE",
+              "expectedValue": 345000000
+            },
+            {
+              "type": "CONDITION",
+              "field": "ALL_HOUSEHOLD_MEMBERS_HOMELESS",
+              "operator": "EQ",
+              "expectedValue": true
+            },
+            {
+              "type": "ANY_OF",
+              "category": "PREFERENTIAL_TYPE",
+              "children": [
+                {
+                  "type": "ALL_OF",
+                  "category": "JOB_SEEKER",
+                  "children": [
+                    {
+                      "type": "CONDITION",
+                      "field": "AGE",
+                      "operator": "LTE",
+                      "expectedValue": 35
+                    },
+                    {
+                      "type": "CONDITION",
+                      "field": "EMPLOYMENT_STATUS",
+                      "operator": "EQ",
+                      "expectedValue": "UNEMPLOYED"
+                    },
+                    {
+                      "type": "CONDITION",
+                      "field": "ANNUAL_INCOME",
+                      "operator": "EQ",
+                      "expectedValue": 0
+                    }
+                  ]
+                },
+                {
+                  "type": "ALL_OF",
+                  "category": "EARLY_CAREER",
+                  "children": [
+                    {
+                      "type": "CONDITION",
+                      "field": "AGE",
+                      "operator": "LTE",
+                      "expectedValue": 35
+                    },
+                    {
+                      "type": "CONDITION",
+                      "field": "EMPLOYMENT_STATUS",
+                      "operator": "EQ",
+                      "expectedValue": "EMPLOYED"
+                    },
+                    {
+                      "type": "CONDITION",
+                      "field": "EMPLOYMENT_DURATION_MONTHS",
+                      "operator": "BETWEEN",
+                      "expectedValue": {
+                        "min": 0,
+                        "max": 60
+                      }
+                    },
+                    {
+                      "type": "CONDITION",
+                      "field": "ANNUAL_INCOME",
+                      "operator": "LTE",
+                      "expectedValue": 40000000
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "ALL_OF",
+          "category": "TARGET_HOUSE",
+          "children": [
+            {
+              "type": "ANY_OF",
+              "category": "AREA",
+              "children": [
+                {
+                  "type": "CONDITION",
+                  "field": "TARGET_HOUSE_EXCLUSIVE_AREA",
+                  "operator": "LTE",
+                  "expectedValue": 85
+                },
+                {
+                  "type": "ALL_OF",
+                  "children": [
+                    {
+                      "type": "CONDITION",
+                      "field": "TARGET_HOUSE_IS_METROPOLITAN",
+                      "operator": "EQ",
+                      "expectedValue": false
+                    },
+                    {
+                      "type": "CONDITION",
+                      "field": "TARGET_HOUSE_IS_EUP_MYEON",
+                      "operator": "EQ",
+                      "expectedValue": true
+                    },
+                    {
+                      "type": "CONDITION",
+                      "field": "TARGET_HOUSE_URBAN_AREA_STATUS",
+                      "operator": "EQ",
+                      "expectedValue": "NON_URBAN"
+                    },
+                    {
+                      "type": "CONDITION",
+                      "field": "TARGET_HOUSE_EXCLUSIVE_AREA",
+                      "operator": "LTE",
+                      "expectedValue": 100
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "CONDITION",
+              "field": "TARGET_HOUSE_DEPOSIT",
+              "operator": "LTE",
+              "expectedValue": 100000000
+            },
+            {
+              "type": "CONDITION",
+              "field": "TARGET_HOUSE_MONTHLY_RENT",
+              "operator": "LTE",
+              "expectedValue": 600000
+            }
+          ]
+        }
+      ]
+    },
+    "cautionText": "자동 판정은 무직 취업준비생과 사회초년생 우대 유형만 반영합니다. 취업준비생은 부모와 별도 거주 또는 독립 예정 여부와 부모 소득 6천만원 이하 조건을 추가로 확인해야 합니다. 희망저축·키움통장 가입자, 근로장려금·자녀장려금·주거급여 수급자는 공식 안내와 취급은행에서 우대형 해당 여부를 확인해야 합니다. 중복대출, 임대차계약, 신용도 등 추가 조건도 공식 안내와 취급은행에서 확인해야 합니다."
+  },
+  {
+    "id": "nhuf-housing-stability-monthly-rent-general-v1",
+    "productId": "NHUF_HOUSING_STABILITY_MONTHLY_RENT_GENERAL",
+    "version": 1,
+    "supportedHousingTypes": [
+      "WOLSE"
+    ],
+    "ruleDefinition": {
+      "type": "ALL_OF",
+      "children": [
+        {
+          "type": "ALL_OF",
+          "category": "APPLICANT",
+          "children": [
+            {
+              "type": "CONDITION",
+              "field": "NET_ASSET",
+              "operator": "LTE",
+              "expectedValue": 345000000
+            },
+            {
+              "type": "CONDITION",
+              "field": "ALL_HOUSEHOLD_MEMBERS_HOMELESS",
+              "operator": "EQ",
+              "expectedValue": true
+            },
+            {
+              "type": "CONDITION",
+              "field": "ANNUAL_INCOME",
+              "operator": "LTE",
+              "expectedValue": 50000000
+            }
+          ]
+        },
+        {
+          "type": "ALL_OF",
+          "category": "TARGET_HOUSE",
+          "children": [
+            {
+              "type": "ANY_OF",
+              "category": "AREA",
+              "children": [
+                {
+                  "type": "CONDITION",
+                  "field": "TARGET_HOUSE_EXCLUSIVE_AREA",
+                  "operator": "LTE",
+                  "expectedValue": 85
+                },
+                {
+                  "type": "ALL_OF",
+                  "children": [
+                    {
+                      "type": "CONDITION",
+                      "field": "TARGET_HOUSE_IS_METROPOLITAN",
+                      "operator": "EQ",
+                      "expectedValue": false
+                    },
+                    {
+                      "type": "CONDITION",
+                      "field": "TARGET_HOUSE_IS_EUP_MYEON",
+                      "operator": "EQ",
+                      "expectedValue": true
+                    },
+                    {
+                      "type": "CONDITION",
+                      "field": "TARGET_HOUSE_URBAN_AREA_STATUS",
+                      "operator": "EQ",
+                      "expectedValue": "NON_URBAN"
+                    },
+                    {
+                      "type": "CONDITION",
+                      "field": "TARGET_HOUSE_EXCLUSIVE_AREA",
+                      "operator": "LTE",
+                      "expectedValue": 100
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "CONDITION",
+              "field": "TARGET_HOUSE_DEPOSIT",
+              "operator": "LTE",
+              "expectedValue": 100000000
+            },
+            {
+              "type": "CONDITION",
+              "field": "TARGET_HOUSE_MONTHLY_RENT",
+              "operator": "LTE",
+              "expectedValue": 600000
+            }
+          ]
+        }
+      ]
+    },
+    "cautionText": "취업준비생, 희망저축·키움통장 가입자, 사회초년생, 근로장려금·자녀장려금·주거급여 수급자는 우대형에 해당할 수 있습니다. 주거안정월세대출(우대형)에 해당하지 않는 사람만 신청가능합니다. 실제 적용 유형은 공식 안내와 취급은행에서 확인해야 합니다. 중복대출, 임대차계약, 신용도 등 추가 조건도 공식 안내와 취급은행에서 확인해야 합니다."
   }
 ]

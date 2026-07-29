@@ -1,11 +1,13 @@
 package com.example.youth_housing_finance.infrastructure.persistence.loan;
 
+import com.example.youth_housing_finance.domain.loan.model.HousingType;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.core.annotation.Order;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -13,8 +15,10 @@ import org.springframework.transaction.annotation.Transactional;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;
+import java.util.Set;
 
 @Component
+@Order(1)
 @RequiredArgsConstructor
 public class EligibilityRuleSetSeedInitializer implements ApplicationRunner {
 
@@ -22,6 +26,7 @@ public class EligibilityRuleSetSeedInitializer implements ApplicationRunner {
 
     private final ObjectMapper objectMapper;
     private final EligibilityRuleSetJpaRepository repository;
+    private final HousingFundLoanProductJpaRepository productRepository;
 
     @Override
     @Transactional
@@ -42,10 +47,17 @@ public class EligibilityRuleSetSeedInitializer implements ApplicationRunner {
     }
 
     private EligibilityRuleSetEntity toEntity(SeedItem item) {
+        HousingFundLoanProductEntity product = productRepository
+                .findById(item.productId())
+                .orElseThrow(() -> new IllegalStateException(
+                        "규칙에 해당하는 주택도시기금 상품을 찾을 수 없습니다: "
+                                + item.productId()));
+
         return EligibilityRuleSetEntity.builder()
                 .id(item.id())
-                .productId(item.productId())
+                .product(product)
                 .version(item.version())
+                .supportedHousingTypes(item.supportedHousingTypes())
                 .ruleDefinition(item.ruleDefinition())
                 .cautionText(item.cautionText())
                 .build();
@@ -55,6 +67,7 @@ public class EligibilityRuleSetSeedInitializer implements ApplicationRunner {
             String id,
             String productId,
             Integer version,
+            Set<HousingType> supportedHousingTypes,
             JsonNode ruleDefinition,
             String cautionText
     ) {

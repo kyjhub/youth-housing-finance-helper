@@ -21,6 +21,7 @@ public final class LoanApplicantProfileMapper {
                 entity.getSingleHouseholdHead(),
                 entity.getAllHouseholdMembersHomeless(),
                 entity.getAnnualIncome(),
+                entity.getDualIncomeHousehold(),
                 entity.getEmploymentStatus(),
                 entity.getEmploymentDurationMonths(),
                 entity.getTotalAsset(),
