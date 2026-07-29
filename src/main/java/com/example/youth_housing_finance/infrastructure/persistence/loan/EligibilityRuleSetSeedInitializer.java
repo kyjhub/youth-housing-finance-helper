@@ -26,7 +26,7 @@ public class EligibilityRuleSetSeedInitializer implements ApplicationRunner {
 
     private final ObjectMapper objectMapper;
     private final EligibilityRuleSetJpaRepository repository;
-    private final HousingFundLoanProductJpaRepository productRepository;
+    private final LoanProductJpaRepository productRepository;
 
     @Override
     @Transactional
@@ -47,7 +47,7 @@ public class EligibilityRuleSetSeedInitializer implements ApplicationRunner {
     }
 
     private EligibilityRuleSetEntity toEntity(SeedItem item) {
-        HousingFundLoanProductEntity product = productRepository
+        LoanProductEntity product = productRepository
                 .findById(item.productId())
                 .orElseThrow(() -> new IllegalStateException(
                         "규칙에 해당하는 주택도시기금 상품을 찾을 수 없습니다: "

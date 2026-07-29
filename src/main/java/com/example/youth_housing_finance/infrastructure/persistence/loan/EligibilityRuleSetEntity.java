@@ -43,7 +43,7 @@ public class EligibilityRuleSetEntity {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "product_id", nullable = false)
-    private HousingFundLoanProductEntity product;
+    private LoanProductEntity product;
 
     @Column(nullable = false)
     private Integer version;

@@ -4,7 +4,10 @@ import com.example.youth_housing_finance.domain.loan.model.EligibilityRuleSet;
 import com.example.youth_housing_finance.domain.loan.model.LegalDongCode;
 import com.example.youth_housing_finance.domain.loan.model.LoanApplicantProfile;
 import com.example.youth_housing_finance.domain.loan.model.LoanApplicationScenario;
+import com.example.youth_housing_finance.domain.loan.model.OwnedHome;
+import com.example.youth_housing_finance.domain.loan.model.RegulationType;
 import com.fasterxml.jackson.databind.JsonNode;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -16,9 +19,12 @@ import java.util.Map;
 import java.util.Objects;
 
 @Service
+@RequiredArgsConstructor
 public class JsonLoanEligibilityEvaluator implements LoanEligibilityEvaluator {
 
     private static final String APPLICANT_CATEGORY = "APPLICANT";
+
+    private final RegulatedAreaChecker regulatedAreaChecker;
 
     // 사용자 정보만 평가
     @Override
@@ -219,6 +225,20 @@ public class JsonLoanEligibilityEvaluator implements LoanEligibilityEvaluator {
             case "NET_ASSET" -> applicant.netAsset();
             case "CHILD_COUNT" -> applicant.childCount();
             case "YOUNGEST_CHILD_BIRTH_DATE" -> applicant.youngestChildBirthDate();
+            case "OWNED_HOME_COUNT" -> applicant.ownedHomes() == null
+                    ? null
+                    : applicant.ownedHomes().size();
+            case "OWNED_HOME_TYPE" -> soleOwnedHome(applicant) == null
+                    ? null
+                    : soleOwnedHome(applicant).homeType();
+            case "OWNED_HOME_PRICE" -> soleOwnedHome(applicant) == null
+                    ? null
+                    : soleOwnedHome(applicant).price();
+            case "OWNED_HOME_PURCHASE_DATE" -> soleOwnedHome(applicant) == null
+                    ? null
+                    : soleOwnedHome(applicant).purchaseDate();
+            case "OWNED_HOME_IS_SPECULATIVE_OR_OVERHEATED_AREA" ->
+                    isSoleOwnedHomeInSpeculativeOrOverheatedArea(applicant);
             case "TARGET_HOUSE_DEPOSIT" -> scenario == null ? null : scenario.deposit();
             case "TARGET_HOUSE_MONTHLY_RENT" ->
                     scenario == null ? null : scenario.monthlyRent();
@@ -240,6 +260,7 @@ public class JsonLoanEligibilityEvaluator implements LoanEligibilityEvaluator {
             case "EQ" -> status(equalsExpected(actual, expected));
             case "IN" -> status(inExpected(actual, expected));
             case "LTE" -> status(compareOrdered(actual, expected) <= 0);
+            case "GT" -> status(compareOrdered(actual, expected) > 0);
             case "GTE" -> status(compareOrdered(actual, expected) >= 0);
             case "BETWEEN" -> status(between(actual, expected));
             case "WITHIN_YEARS" ->
@@ -325,6 +346,29 @@ public class JsonLoanEligibilityEvaluator implements LoanEligibilityEvaluator {
             case "11", "28", "41" -> true;
             default -> false;
         };
+    }
+
+    private OwnedHome soleOwnedHome(LoanApplicantProfile applicant) {
+        if (applicant.ownedHomes() == null
+                || applicant.ownedHomes().size() != 1) {
+            return null;
+        }
+        return applicant.ownedHomes().getFirst();
+    }
+
+    private Boolean isSoleOwnedHomeInSpeculativeOrOverheatedArea(
+            LoanApplicantProfile applicant
+    ) {
+        OwnedHome ownedHome = soleOwnedHome(applicant);
+        if (ownedHome == null || ownedHome.lawdCode() == null) {
+            return null;
+        }
+        return regulatedAreaChecker.isRegulated(
+                ownedHome.lawdCode(),
+                RegulationType.SPECULATIVE_DISTRICT)
+                || regulatedAreaChecker.isRegulated(
+                ownedHome.lawdCode(),
+                RegulationType.SPECULATIVE_OVERHEATED_DISTRICT);
     }
 
     private Boolean isEupMyeon(LegalDongCode region) {

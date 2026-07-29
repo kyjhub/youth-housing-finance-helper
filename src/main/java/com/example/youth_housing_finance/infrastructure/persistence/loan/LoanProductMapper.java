@@ -1,24 +1,25 @@
 package com.example.youth_housing_finance.infrastructure.persistence.loan;
 
-import com.example.youth_housing_finance.domain.loan.model.HousingFundLoanProduct;
+import com.example.youth_housing_finance.domain.loan.model.LoanProduct;
 
 import java.util.Objects;
 
-public final class HousingFundLoanProductMapper {
+public final class LoanProductMapper {
 
-    private HousingFundLoanProductMapper() {
+    private LoanProductMapper() {
     }
 
-    public static HousingFundLoanProduct toDomain(
-            HousingFundLoanProductEntity entity
+    public static LoanProduct toDomain(
+            LoanProductEntity entity
     ) {
         Objects.requireNonNull(
                 entity,
                 "주택도시기금 대출상품 엔티티는 null일 수 없습니다");
 
-        return new HousingFundLoanProduct(
+        return new LoanProduct(
                 entity.getId(),
                 entity.getName(),
+                entity.getSource(),
                 entity.getProviderName(),
                 entity.getHandlingInstitutionNames()
         );
