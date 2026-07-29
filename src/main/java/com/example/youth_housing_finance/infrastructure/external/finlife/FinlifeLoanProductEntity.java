@@ -12,7 +12,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -43,13 +42,6 @@ public class FinlifeLoanProductEntity {
     private String dclsStrtDay;
     private String dclsEndDay;
     private String finCoSubmDay;
-
-    @Builder.Default
-    private String eligibilityCheckStatus = "NOT_ATTEMPTED";
-    private String eligibilitySourceUrl;
-    @Column(columnDefinition = "text")
-    private String eligibilityExtractedText;
-    private Instant eligibilityCheckedAt;
 
     @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default

@@ -11,7 +11,6 @@ public record RentLoanRecommendation(
         String additionalCosts,
         String earlyRepaymentFee,
         String delinquencyRate,
-        String eligibilityText,
         List<RentLoanOption> options
 ) {
     public RentLoanRecommendation {

@@ -64,7 +64,6 @@ public class FinlifeLoanRecommendationService {
                 product.getLoanInciExpn(),
                 product.getErlyRpayFee(),
                 product.getDlyRate(),
-                product.getEligibilityExtractedText(),
                 options.stream().map(this::toOption).toList()
         );
     }
