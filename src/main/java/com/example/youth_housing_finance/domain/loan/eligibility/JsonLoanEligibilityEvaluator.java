@@ -176,7 +176,7 @@ public class JsonLoanEligibilityEvaluator implements LoanEligibilityEvaluator {
         }
 
         Object actualValue = resolveField(field, context);
-        EvaluationStatus status = actualValue == null
+        EvaluationStatus status = isUnknownValue(actualValue)
                 ? EvaluationStatus.UNKNOWN
                 : compare(actualValue, operator, expectedValue, context.applicationDate());
 
@@ -189,6 +189,12 @@ public class JsonLoanEligibilityEvaluator implements LoanEligibilityEvaluator {
                 stringify(actualValue),
                 expectedValue,
                 List.of());
+    }
+
+    private boolean isUnknownValue(Object actualValue) {
+        return actualValue == null
+                || actualValue instanceof Enum<?> enumValue
+                && "UNKNOWN".equals(enumValue.name());
     }
 
     private Object resolveField(String field, EvaluationContext context)
