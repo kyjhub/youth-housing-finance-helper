@@ -1042,5 +1042,121 @@
       ]
     },
     "cautionText": "취업준비생, 희망저축·키움통장 가입자, 사회초년생, 근로장려금·자녀장려금·주거급여 수급자는 우대형에 해당할 수 있습니다. 주거안정월세대출(우대형)에 해당하지 않는 사람만 신청가능합니다. 실제 적용 유형은 공식 안내와 취급은행에서 확인해야 합니다. 중복대출, 임대차계약, 신용도 등 추가 조건도 공식 안내와 취급은행에서 확인해야 합니다."
+  },
+  {
+    "id": "woori-jeonse-hf-guarantee-v1",
+    "productId": "WOORI_JEONSE_HF_GUARANTEE",
+    "version": 1,
+    "supportedHousingTypes": [
+      "JEONSE"
+    ],
+    "ruleDefinition": {
+      "type": "ALL_OF",
+      "children": [
+        {
+          "type": "ANY_OF",
+          "category": "APPLICANT",
+          "children": [
+            {
+              "type": "CONDITION",
+              "category": "NO_HOME",
+              "field": "ALL_HOUSEHOLD_MEMBERS_HOMELESS",
+              "operator": "EQ",
+              "expectedValue": true
+            },
+            {
+              "type": "ALL_OF",
+              "category": "ONE_HOME",
+              "children": [
+                {
+                  "type": "CONDITION",
+                  "field": "OWNED_HOME_COUNT",
+                  "operator": "EQ",
+                  "expectedValue": 1
+                },
+                {
+                  "type": "NOT",
+                  "children": [
+                    {
+                      "type": "ALL_OF",
+                      "category": "RESTRICTED_ONE_HOME",
+                      "children": [
+                        {
+                          "type": "CONDITION",
+                          "field": "OWNED_HOME_TYPE",
+                          "operator": "EQ",
+                          "expectedValue": "APARTMENT"
+                        },
+                        {
+                          "type": "CONDITION",
+                          "field": "OWNED_HOME_IS_SPECULATIVE_OR_OVERHEATED_AREA",
+                          "operator": "EQ",
+                          "expectedValue": true
+                        },
+                        {
+                          "type": "CONDITION",
+                          "field": "OWNED_HOME_PRICE",
+                          "operator": "GT",
+                          "expectedValue": 300000000
+                        },
+                        {
+                          "type": "CONDITION",
+                          "field": "OWNED_HOME_PURCHASE_DATE",
+                          "operator": "GTE",
+                          "expectedValue": "2020-07-10"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "ANY_OF",
+          "category": "TARGET_HOUSE",
+          "children": [
+            {
+              "type": "ALL_OF",
+              "category": "METROPOLITAN",
+              "children": [
+                {
+                  "type": "CONDITION",
+                  "field": "TARGET_HOUSE_IS_METROPOLITAN",
+                  "operator": "EQ",
+                  "expectedValue": true
+                },
+                {
+                  "type": "CONDITION",
+                  "field": "TARGET_HOUSE_DEPOSIT",
+                  "operator": "LTE",
+                  "expectedValue": 700000000
+                }
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "category": "NON_METROPOLITAN",
+              "children": [
+                {
+                  "type": "CONDITION",
+                  "field": "TARGET_HOUSE_IS_METROPOLITAN",
+                  "operator": "EQ",
+                  "expectedValue": false
+                },
+                {
+                  "type": "CONDITION",
+                  "field": "TARGET_HOUSE_DEPOSIT",
+                  "operator": "LTE",
+                  "expectedValue": 500000000
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "cautionText": "보증부 월세계약은 한국주택금융공사가 고시하는 전월세전환율로 환산한 임차보증금을 적용합니다. 임대차계약 기간, 전세대출 대환 신청기간, 개인신용평점, 대상주택의 권리침해 여부, 선순위채권 및 주택가격 요건 등 추가 조건은 우리은행과 한국주택금융공사의 공식 안내에서 확인해야 합니다."
   }
 ]

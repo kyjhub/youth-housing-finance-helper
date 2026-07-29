@@ -2,6 +2,7 @@
   {
     "id": "NHUF_YOUTH_GUARANTEED_MONTHLY_RENT",
     "name": "청년전용 보증부월세대출",
+    "source": "HOUSING_FUND",
     "providerName": "주택도시기금",
     "handlingInstitutionNames": [
       "우리은행",
@@ -14,6 +15,7 @@
   {
     "id": "NHUF_YOUTH_BEOTIMOK_JEONSE",
     "name": "청년전용 버팀목전세자금",
+    "source": "HOUSING_FUND",
     "providerName": "주택도시기금",
     "handlingInstitutionNames": [
       "우리은행",
@@ -26,6 +28,7 @@
   {
     "id": "NHUF_NEWBORN_SPECIAL_BEOTIMOK",
     "name": "신생아 특례 버팀목대출",
+    "source": "HOUSING_FUND",
     "providerName": "주택도시기금",
     "handlingInstitutionNames": [
       "우리은행",
@@ -38,6 +41,7 @@
   {
     "id": "NHUF_HOUSING_STABILITY_MONTHLY_RENT_GENERAL",
     "name": "주거안정월세대출(일반형)",
+    "source": "HOUSING_FUND",
     "providerName": "주택도시기금",
     "handlingInstitutionNames": [
       "우리은행",
@@ -50,6 +54,7 @@
   {
     "id": "NHUF_HOUSING_STABILITY_MONTHLY_RENT_PREFERENTIAL",
     "name": "주거안정월세대출(우대형)",
+    "source": "HOUSING_FUND",
     "providerName": "주택도시기금",
     "handlingInstitutionNames": [
       "우리은행",
@@ -62,6 +67,7 @@
   {
     "id": "NHUF_NEWLYWED_JEONSE",
     "name": "신혼부부전용 전세자금",
+    "source": "HOUSING_FUND",
     "providerName": "주택도시기금",
     "handlingInstitutionNames": [
       "우리은행",
@@ -74,6 +80,7 @@
   {
     "id": "NHUF_BEOTIMOK_JEONSE",
     "name": "버팀목전세자금",
+    "source": "HOUSING_FUND",
     "providerName": "주택도시기금",
     "handlingInstitutionNames": [
       "우리은행",
@@ -81,6 +88,15 @@
       "KB국민은행",
       "NH농협은행",
       "하나은행"
+    ]
+  },
+  {
+    "id": "WOORI_JEONSE_HF_GUARANTEE",
+    "name": "우리전세론(주택금융보증)",
+    "source": "PRIVATE_FINANCIAL_INSTITUTION",
+    "providerName": "우리은행",
+    "handlingInstitutionNames": [
+      "우리은행"
     ]
   }
 ]

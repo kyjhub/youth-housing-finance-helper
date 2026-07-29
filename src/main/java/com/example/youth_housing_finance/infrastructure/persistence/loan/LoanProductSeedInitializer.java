@@ -1,5 +1,6 @@
 package com.example.youth_housing_finance.infrastructure.persistence.loan;
 
+import com.example.youth_housing_finance.domain.loan.model.LoanProductSource;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
@@ -17,14 +18,14 @@ import java.util.List;
 @Component
 @Order(0)
 @RequiredArgsConstructor
-public class HousingFundLoanProductSeedInitializer
+public class LoanProductSeedInitializer
         implements ApplicationRunner {
 
     private static final String SEED_PATH =
-            "seed/housing-fund-loan-products.json";
+            "seed/loan-products.json";
 
     private final ObjectMapper objectMapper;
-    private final HousingFundLoanProductJpaRepository repository;
+    private final LoanProductJpaRepository repository;
 
     @Override
     @Transactional
@@ -44,10 +45,11 @@ public class HousingFundLoanProductSeedInitializer
         }
     }
 
-    private HousingFundLoanProductEntity toEntity(SeedItem item) {
-        return HousingFundLoanProductEntity.builder()
+    private LoanProductEntity toEntity(SeedItem item) {
+        return LoanProductEntity.builder()
                 .id(item.id())
                 .name(item.name())
+                .source(item.source())
                 .providerName(item.providerName())
                 .handlingInstitutionNames(item.handlingInstitutionNames())
                 .build();
@@ -56,6 +58,7 @@ public class HousingFundLoanProductSeedInitializer
     private record SeedItem(
             String id,
             String name,
+            LoanProductSource source,
             String providerName,
             List<String> handlingInstitutionNames
     ) {

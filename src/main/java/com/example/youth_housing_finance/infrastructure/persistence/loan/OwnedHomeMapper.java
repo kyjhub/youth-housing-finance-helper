@@ -15,7 +15,10 @@ public final class OwnedHomeMapper {
         return new OwnedHome(
                 entity.getId(),
                 entity.getApplicantProfile().getId(),
-                entity.getLawdCode()
+                entity.getLawdCode(),
+                entity.getHomeType(),
+                entity.getPrice(),
+                entity.getPurchaseDate()
         );
     }
 }

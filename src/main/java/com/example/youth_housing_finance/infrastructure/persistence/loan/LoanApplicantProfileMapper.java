@@ -28,6 +28,9 @@ public final class LoanApplicantProfileMapper {
                 entity.getNetAsset(),
                 entity.getChildCount(),
                 entity.getYoungestChildBirthDate(),
+                entity.getOwnedHomes().stream()
+                        .map(OwnedHomeMapper::toDomain)
+                        .toList(),
                 entity.getHasExistingLoan(),
                 entity.getExistingLoanTypes()
         );
