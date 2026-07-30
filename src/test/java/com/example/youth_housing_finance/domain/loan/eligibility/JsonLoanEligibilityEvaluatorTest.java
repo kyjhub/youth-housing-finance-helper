@@ -7,6 +7,7 @@ import com.example.youth_housing_finance.domain.loan.model.LoanApplicationScenar
 import com.example.youth_housing_finance.domain.loan.model.LoanHousingType;
 import com.example.youth_housing_finance.domain.loan.model.OwnedHome;
 import com.example.youth_housing_finance.domain.loan.model.OwnedHomeType;
+import com.example.youth_housing_finance.domain.loan.model.TargetHouseType;
 import com.example.youth_housing_finance.domain.loan.model.UrbanAreaStatus;
 import com.example.youth_housing_finance.infrastructure.external.molit.LawdCode;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -48,6 +49,20 @@ class JsonLoanEligibilityEvaluatorTest {
                 emptyApplicant(),
                 scenarioWith(UrbanAreaStatus.NON_URBAN),
                 urbanAreaRuleSet(),
+                LocalDate.of(2026, 7, 29));
+
+        assertThat(decision.status()).isEqualTo(EvaluationStatus.PASS);
+        assertThat(decision.categoryResults())
+                .containsEntry("TARGET_HOUSE", EvaluationStatus.PASS);
+    }
+
+    @Test
+    void apartmentTargetHouseTypeIsComparedNormally()
+            throws JsonProcessingException {
+        LoanEligibilityDecision decision = evaluator.evaluate(
+                emptyApplicant(),
+                scenarioWith(TargetHouseType.APARTMENT),
+                targetHouseTypeRuleSet(),
                 LocalDate.of(2026, 7, 29));
 
         assertThat(decision.status()).isEqualTo(EvaluationStatus.PASS);
@@ -130,6 +145,37 @@ class JsonLoanEligibilityEvaluatorTest {
                 "");
     }
 
+    private EligibilityRuleSet targetHouseTypeRuleSet()
+            throws JsonProcessingException {
+        JsonNode ruleDefinition = objectMapper.readTree("""
+                {
+                  "type": "ALL_OF",
+                  "children": [
+                    {
+                      "type": "ALL_OF",
+                      "category": "TARGET_HOUSE",
+                      "children": [
+                        {
+                          "type": "CONDITION",
+                          "field": "TARGET_HOUSE_TYPE",
+                          "operator": "EQ",
+                          "expectedValue": "APARTMENT"
+                        }
+                      ]
+                    }
+                  ]
+                }
+                """);
+
+        return new EligibilityRuleSet(
+                "target-house-type-test-rule-v1",
+                "TEST_PRODUCT",
+                1,
+                Set.of(),
+                ruleDefinition,
+                "");
+    }
+
     private LoanApplicantProfile emptyApplicant() {
         return applicant(false, List.of());
     }
@@ -193,6 +239,7 @@ class JsonLoanEligibilityEvaluatorTest {
                 null,
                 LoanHousingType.JEONSE,
                 null,
+                null,
                 new LegalDongCode("1168010100", "서울특별시 강남구 역삼동"),
                 null,
                 deposit,
@@ -213,7 +260,28 @@ class JsonLoanEligibilityEvaluatorTest {
                 null,
                 null,
                 null,
+                null,
                 urbanAreaStatus,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null);
+    }
+
+    private LoanApplicationScenario scenarioWith(
+            TargetHouseType targetHouseType
+    ) {
+        return new LoanApplicationScenario(
+                null,
+                null,
+                null,
+                null,
+                targetHouseType,
+                null,
+                null,
+                null,
                 null,
                 null,
                 null,

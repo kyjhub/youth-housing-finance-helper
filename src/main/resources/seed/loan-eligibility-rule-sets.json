@@ -1158,5 +1158,55 @@
       ]
     },
     "cautionText": "보증부 월세계약은 한국주택금융공사가 고시하는 전월세전환율로 환산한 임차보증금을 적용합니다. 임대차계약 기간, 전세대출 대환 신청기간, 개인신용평점, 대상주택의 권리침해 여부, 선순위채권 및 주택가격 요건 등 추가 조건은 우리은행과 한국주택금융공사의 공식 안내에서 확인해야 합니다."
+  },
+  {
+    "id": "woori-smart-jeonse-sgi-v1",
+    "productId": "WOORI_SMART_JEONSE_SGI",
+    "version": 1,
+    "supportedHousingTypes": [
+      "JEONSE"
+    ],
+    "ruleDefinition": {
+      "type": "ALL_OF",
+      "children": [
+        {
+          "type": "ALL_OF",
+          "category": "APPLICANT",
+          "children": [
+            {
+              "type": "CONDITION",
+              "field": "EMPLOYMENT_STATUS",
+              "operator": "EQ",
+              "expectedValue": "EMPLOYED"
+            },
+            {
+              "type": "CONDITION",
+              "field": "EMPLOYMENT_DURATION_MONTHS",
+              "operator": "GTE",
+              "expectedValue": 3
+            },
+            {
+              "type": "CONDITION",
+              "field": "OWNED_HOME_COUNT",
+              "operator": "EQ",
+              "expectedValue": 0
+            }
+          ]
+        },
+        {
+          "type": "ALL_OF",
+          "category": "TARGET_HOUSE",
+          "children": [
+            {
+              "type": "CONDITION",
+              "field": "TARGET_HOUSE_TYPE",
+              "operator": "EQ",
+              "expectedValue": "APARTMENT"
+            }
+          ]
+        }
+      ]
+    },
+    "cautionText": "개인신용평점 및 서울보증보험·우리은행의 심사기준에 따라 대출이 제한될 수 있습니다. 재직기간과 무주택 여부 등 실제 자격은 제출서류 및 취급기관 심사를 통해 최종 확인해야 합니다."
   }
 ]

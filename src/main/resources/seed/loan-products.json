@@ -98,5 +98,14 @@
     "handlingInstitutionNames": [
       "우리은행"
     ]
+  },
+  {
+    "id": "WOORI_SMART_JEONSE_SGI",
+    "name": "우리스마트전세론(서울보증)",
+    "source": "PRIVATE_FINANCIAL_INSTITUTION",
+    "providerName": "우리은행",
+    "handlingInstitutionNames": [
+      "우리은행"
+    ]
   }
 ]
