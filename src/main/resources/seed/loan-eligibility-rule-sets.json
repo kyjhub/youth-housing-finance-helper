@@ -265,6 +265,12 @@
           "children": [
             {
               "type": "CONDITION",
+              "field": "AGE",
+              "operator": "GTE",
+              "expectedValue": 19
+            },
+            {
+              "type": "CONDITION",
               "field": "MARITAL_STATUS",
               "operator": "IN",
               "expectedValue": [
@@ -411,6 +417,12 @@
           "type": "ALL_OF",
           "category": "APPLICANT",
           "children": [
+            {
+              "type": "CONDITION",
+              "field": "AGE",
+              "operator": "GTE",
+              "expectedValue": 19
+            },
             {
               "type": "CONDITION",
               "field": "NET_ASSET",
@@ -576,6 +588,12 @@
           "type": "ALL_OF",
           "category": "APPLICANT",
           "children": [
+            {
+              "type": "CONDITION",
+              "field": "AGE",
+              "operator": "GTE",
+              "expectedValue": 19
+            },
             {
               "type": "CONDITION",
               "field": "NET_ASSET",
@@ -808,6 +826,12 @@
           "children": [
             {
               "type": "CONDITION",
+              "field": "AGE",
+              "operator": "GTE",
+              "expectedValue": 19
+            },
+            {
+              "type": "CONDITION",
               "field": "NET_ASSET",
               "operator": "LTE",
               "expectedValue": 345000000
@@ -960,6 +984,12 @@
           "type": "ALL_OF",
           "category": "APPLICANT",
           "children": [
+            {
+              "type": "CONDITION",
+              "field": "AGE",
+              "operator": "GTE",
+              "expectedValue": 19
+            },
             {
               "type": "CONDITION",
               "field": "NET_ASSET",
