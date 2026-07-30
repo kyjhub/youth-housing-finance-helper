@@ -239,6 +239,8 @@ public class JsonLoanEligibilityEvaluator implements LoanEligibilityEvaluator {
                     : soleOwnedHome(applicant).purchaseDate();
             case "OWNED_HOME_IS_SPECULATIVE_OR_OVERHEATED_AREA" ->
                     isSoleOwnedHomeInSpeculativeOrOverheatedArea(applicant);
+            case "TARGET_HOUSE_TYPE" ->
+                    scenario == null ? null : scenario.targetHouseType();
             case "TARGET_HOUSE_DEPOSIT" -> scenario == null ? null : scenario.deposit();
             case "TARGET_HOUSE_MONTHLY_RENT" ->
                     scenario == null ? null : scenario.monthlyRent();

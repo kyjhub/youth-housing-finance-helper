@@ -8,6 +8,7 @@ public record LoanApplicationScenario(
         Long applicantProfileId,
         LoanContractType contractType,
         LoanHousingType housingType,
+        TargetHouseType targetHouseType,
         Long referenceTransactionId,
         LegalDongCode desiredRegion,
         UrbanAreaStatus targetHouseUrbanAreaStatus,
