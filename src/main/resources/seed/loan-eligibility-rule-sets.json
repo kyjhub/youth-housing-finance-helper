@@ -1208,5 +1208,49 @@
       ]
     },
     "cautionText": "개인신용평점 및 서울보증보험·우리은행의 심사기준에 따라 대출이 제한될 수 있습니다. 재직기간과 무주택 여부 등 실제 자격은 제출서류 및 취급기관 심사를 통해 최종 확인해야 합니다."
+  },
+  {
+    "id": "ibk-i-one-jeonse-sgi-v1",
+    "productId": "IBK_I_ONE_JEONSE_SGI",
+    "version": 1,
+    "supportedHousingTypes": [
+      "JEONSE"
+    ],
+    "ruleDefinition": {
+      "type": "ALL_OF",
+      "children": [
+        {
+          "type": "ALL_OF",
+          "category": "APPLICANT",
+          "children": [
+            {
+              "type": "CONDITION",
+              "field": "AGE",
+              "operator": "GTE",
+              "expectedValue": 19
+            },
+            {
+              "type": "CONDITION",
+              "field": "CURRENT_HOUSEHOLD_ROLE",
+              "operator": "EQ",
+              "expectedValue": "HEAD"
+            }
+          ]
+        },
+        {
+          "type": "ALL_OF",
+          "category": "TARGET_HOUSE",
+          "children": [
+            {
+              "type": "CONDITION",
+              "field": "TARGET_HOUSE_DEPOSIT",
+              "operator": "GTE",
+              "expectedValue": 30000000
+            }
+          ]
+        }
+      ]
+    },
+    "cautionText": "개인신용평점, 서울보증보험의 보증심사 및 IBK기업은행의 심사기준에 따라 대출이 제한될 수 있습니다. 임대차계약과 대상주택에 관한 추가 조건은 공식 안내와 취급은행에서 확인해야 합니다."
   }
 ]

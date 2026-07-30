@@ -107,5 +107,14 @@
     "handlingInstitutionNames": [
       "우리은행"
     ]
+  },
+  {
+    "id": "IBK_I_ONE_JEONSE_SGI",
+    "name": "i-ONE 전세대출(SGI)",
+    "source": "PRIVATE_FINANCIAL_INSTITUTION",
+    "providerName": "IBK기업은행",
+    "handlingInstitutionNames": [
+      "IBK기업은행"
+    ]
   }
 ]
