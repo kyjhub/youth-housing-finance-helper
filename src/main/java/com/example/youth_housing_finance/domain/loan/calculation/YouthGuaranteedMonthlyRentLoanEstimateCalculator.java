@@ -2,10 +2,10 @@ package com.example.youth_housing_finance.domain.loan.calculation;
 
 import com.example.youth_housing_finance.domain.loan.model.LoanApplicationScenario;
 import com.example.youth_housing_finance.domain.loan.model.LoanComponentType;
-import com.example.youth_housing_finance.domain.loan.model.LoanContractType;
 import com.example.youth_housing_finance.domain.loan.model.LoanProductTermDetail;
 import com.example.youth_housing_finance.domain.loan.model.LoanProductTerms;
 import com.fasterxml.jackson.databind.JsonNode;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -15,16 +15,14 @@ import java.util.List;
 import java.util.Objects;
 
 @Service
-public class YouthGuaranteedMonthlyRentLoanEstimateCalculator
-        implements LoanEstimateCalculator {
+@RequiredArgsConstructor
+public class YouthGuaranteedMonthlyRentLoanEstimateCalculator implements LoanEstimateCalculator {
 
     private static final BigDecimal ZERO = BigDecimal.ZERO;
     private static final BigDecimal INTEREST_DIVISOR =
             new BigDecimal("1200");
-    private static final List<String> ASSUMPTIONS = List.of(
-            "월세금 대출 이자는 24개월분이 모두 실행된 최대 잔액을 기준으로 계산합니다.",
-            "보증금 우선과 월세금 우선 결과는 전체 희망 대출금액을 각 구성요소에 배분한 예상치입니다."
-    );
+
+    private final JsonLoanLimitPolicyEvaluator loanLimitPolicyEvaluator;
 
     @Override
     public boolean supports(LoanCalculationType calculationType) {
@@ -37,125 +35,105 @@ public class YouthGuaranteedMonthlyRentLoanEstimateCalculator
             LoanApplicationScenario scenario,
             LoanProductTerms terms,
             LoanProductCalculationPolicy policy
-    )
-    {
+    ) {
         validateCommonArguments(scenario, terms, policy);
 
-        PolicyParameters parameters = parseParameters(policy.parameters());
-        LoanProductTermDetail depositTerms =
-                findTerms(terms, LoanComponentType.DEPOSIT);
-        LoanProductTermDetail monthlyRentTerms =
-                findTerms(terms, LoanComponentType.MONTHLY_RENT);
+        JsonNode parameters = Objects.requireNonNull(
+                policy.parameters(),
+                "계산 정책 값은 null일 수 없습니다");
+        JsonNode loanLimitPolicy = parameters.path("loanLimitPolicy");
+        if (!loanLimitPolicy.isObject()) {
+            throw new IllegalArgumentException(
+                    "loanLimitPolicy에는 객체가 필요합니다");
+        }
 
-        BigDecimal depositCap = calculateDepositCap(scenario, depositTerms, parameters);
-        BigDecimal monthlyRentCap = calculateMonthlyRentCap(scenario, monthlyRentTerms, parameters);
+        JsonLoanLimitPolicyEvaluator.LoanLimitEvaluation limitEvaluation =
+                loanLimitPolicyEvaluator.evaluate(
+                        scenario,
+                        terms,
+                        loanLimitPolicy);
 
-        BigDecimal totalAvailable = depositCap.add(monthlyRentCap);
-
-        BigDecimal contractCap = scenario.contractType() == LoanContractType.NEW
-                ? percentage(
-                        calculateJeonseAmount(
-                                scenario,
-                                parameters.termMonths()),
-                        parameters.newContractCombinedRatio())
-                : totalAvailable;
+        BigDecimal depositCap = componentLimit(
+                limitEvaluation,
+                LoanComponentType.DEPOSIT);
+        BigDecimal monthlyRentCap = componentLimit(
+                limitEvaluation,
+                LoanComponentType.MONTHLY_RENT);
         BigDecimal requestedAmount = scenario.requestedLoanAmount() == null
-                ? totalAvailable
+                ? limitEvaluation.totalLimit()
                 : requireNonNegative(
                         scenario.requestedLoanAmount(),
                         "희망 대출금액");
         BigDecimal totalAllocation = won(min(
                 requestedAmount,
-                totalAvailable,
-                contractCap));
+                limitEvaluation.totalLimit()));
 
-        LoanAllocationEstimate depositFirst = allocate(
-                LoanAllocationPriority.DEPOSIT_FIRST,
-                totalAllocation,
-                depositCap,
-                monthlyRentCap,
-                depositTerms,
-                monthlyRentTerms);
-        LoanAllocationEstimate monthlyRentFirst = allocate(
-                LoanAllocationPriority.MONTHLY_RENT_FIRST,
-                totalAllocation,
-                depositCap,
-                monthlyRentCap,
-                depositTerms,
-                monthlyRentTerms);
+        LoanProductTermDetail depositTerms =
+                findTerms(terms, LoanComponentType.DEPOSIT);
+        LoanProductTermDetail monthlyRentTerms =
+                findTerms(terms, LoanComponentType.MONTHLY_RENT);
 
-        List<String> reviewReasons =
-                parameters.institutionReviewReasons();
+        List<LoanAllocationEstimate> allocationOptions =
+                allocationPriorities(parameters).stream()
+                        .map(priority -> allocate(
+                                priority,
+                                totalAllocation,
+                                depositCap,
+                                monthlyRentCap,
+                                depositTerms,
+                                monthlyRentTerms))
+                        .toList();
 
         return new LoanInterestEstimate(
                 terms.productId(),
-                List.of(depositFirst, monthlyRentFirst),
-                reviewReasons,
-                ASSUMPTIONS
+                allocationOptions,
+                stringList(
+                        parameters.path("institutionReviewReasons"),
+                        "기관 심사 사유"),
+                stringList(
+                        parameters.path("assumptions"),
+                        "계산 가정")
         );
     }
 
-    private BigDecimal calculateDepositCap(
-            LoanApplicationScenario scenario,
-            LoanProductTermDetail terms,
-            PolicyParameters parameters
-    )
-    {
-        BigDecimal advertisedMaximum = advertisedMaximum(terms);
-        BigDecimal deposit = requireNonNegative(scenario.deposit(), "보증금");
-
-        if (scenario.contractType() == LoanContractType.NEW)
-        {
-            BigDecimal jeonseAmount = calculateJeonseAmount(
-                    scenario,
-                    parameters.termMonths());
-            return won(min(
-                    advertisedMaximum,
-                    percentage(
-                            jeonseAmount,
-                            parameters.newContractDepositRatio())));
-        }
-
-        BigDecimal increaseAmount = requireNonNegative(scenario.depositIncreaseAmount(),
-                "갱신계약 보증금 증액분");
-        if (increaseAmount.compareTo(deposit) > 0)
-        {
-            throw new IllegalArgumentException("보증금 증액분은 갱신 후 전체 보증금을 초과할 수 없습니다");
-        }
-
-        return won(min(
-                advertisedMaximum,
-                increaseAmount,
-                percentage(
-                        deposit,
-                        parameters.renewalDepositRatio())));
-    }
-
-    private BigDecimal calculateMonthlyRentCap(
-            LoanApplicationScenario scenario,
-            LoanProductTermDetail terms,
-            PolicyParameters parameters
+    private BigDecimal componentLimit(
+            JsonLoanLimitPolicyEvaluator.LoanLimitEvaluation evaluation,
+            LoanComponentType componentType
     ) {
-        BigDecimal monthlyRent =
-                requireNonNegative(scenario.monthlyRent(), "월세");
-        BigDecimal monthlyLoanAmount = min(
-                monthlyRent,
-                parameters.maximumMonthlyRentLoanAmount());
-        BigDecimal termAmount = monthlyLoanAmount.multiply(
-                BigDecimal.valueOf(parameters.termMonths()));
-
-        return won(min(advertisedMaximum(terms), termAmount));
+        BigDecimal value = evaluation.componentLimits().get(componentType);
+        if (value == null) {
+            throw new IllegalArgumentException(
+                    componentType + " 대출한도 계산 결과가 필요합니다");
+        }
+        return value;
     }
 
-    private BigDecimal calculateJeonseAmount(LoanApplicationScenario scenario, int termMonths)
-    {
-        BigDecimal deposit =
-                requireNonNegative(scenario.deposit(), "보증금");
-        BigDecimal monthlyRent =
-                requireNonNegative(scenario.monthlyRent(), "월세");
+    private List<LoanAllocationPriority> allocationPriorities(
+            JsonNode parameters
+    ) {
+        JsonNode values = parameters.path("allocationPriorities");
+        if (!values.isArray() || values.isEmpty()) {
+            throw new IllegalArgumentException(
+                    "allocationPriorities에는 하나 이상의 값이 필요합니다");
+        }
 
-        return deposit.add(monthlyRent.multiply(
-                BigDecimal.valueOf(termMonths)));
+        List<LoanAllocationPriority> result = new ArrayList<>();
+        values.forEach(value -> {
+            if (!value.isTextual()) {
+                throw new IllegalArgumentException(
+                        "allocationPriorities에는 문자열 배열이 필요합니다");
+            }
+            try {
+                result.add(LoanAllocationPriority.valueOf(
+                        value.textValue()));
+            } catch (IllegalArgumentException e) {
+                throw new IllegalArgumentException(
+                        "지원하지 않는 대출 배분 우선순위입니다: "
+                                + value.textValue(),
+                        e);
+            }
+        });
+        return List.copyOf(result);
     }
 
     private LoanAllocationEstimate allocate(
@@ -231,16 +209,10 @@ public class YouthGuaranteedMonthlyRentLoanEstimateCalculator
                 .divide(INTEREST_DIVISOR, 0, RoundingMode.HALF_UP);
     }
 
-    private BigDecimal advertisedMaximum(LoanProductTermDetail terms)
-    {
-        Long amount = Objects.requireNonNull(
-                terms.advertisedMaximumLoanAmount(),
-                terms.componentType() + " 공개 최대한도가 필요합니다");
-        return BigDecimal.valueOf(amount);
-    }
-
-    private LoanProductTermDetail findTerms(LoanProductTerms terms, LoanComponentType componentType)
-    {
+    private LoanProductTermDetail findTerms(
+            LoanProductTerms terms,
+            LoanComponentType componentType
+    ) {
         return terms.details().stream()
                 .filter(detail -> detail.componentType() == componentType)
                 .findFirst()
@@ -252,8 +224,7 @@ public class YouthGuaranteedMonthlyRentLoanEstimateCalculator
             LoanApplicationScenario scenario,
             LoanProductTerms terms,
             LoanProductCalculationPolicy policy
-    )
-    {
+    ) {
         Objects.requireNonNull(scenario, "대출 신청 시나리오는 null일 수 없습니다");
         Objects.requireNonNull(terms, "대출상품 상세정보는 null일 수 없습니다");
         Objects.requireNonNull(policy, "대출상품 계산 정책은 null일 수 없습니다");
@@ -272,81 +243,31 @@ public class YouthGuaranteedMonthlyRentLoanEstimateCalculator
         }
     }
 
-    private PolicyParameters parseParameters(JsonNode parameters) {
-        Objects.requireNonNull(parameters, "계산 정책 값은 null일 수 없습니다");
-
-        return new PolicyParameters(
-                requiredPositiveInt(parameters, "termMonths"),
-                requiredNonNegativeDecimal(
-                        parameters,
-                        "maximumMonthlyRentLoanAmount"),
-                requiredRatio(parameters, "newContractDepositRatio"),
-                requiredRatio(parameters, "newContractCombinedRatio"),
-                requiredRatio(parameters, "renewalDepositRatio"),
-                stringList(parameters.path("institutionReviewReasons"))
-        );
-    }
-
-    private int requiredPositiveInt(JsonNode node, String field) {
-        JsonNode value = node.path(field);
-        if (!value.canConvertToInt() || value.intValue() <= 0) {
-            throw new IllegalArgumentException(
-                    field + "에는 양의 정수가 필요합니다");
-        }
-        return value.intValue();
-    }
-
-    private BigDecimal requiredNonNegativeDecimal(
-            JsonNode node,
-            String field
-    ) {
-        JsonNode value = node.path(field);
-        if (!value.isNumber()
-                || value.decimalValue().compareTo(ZERO) < 0) {
-            throw new IllegalArgumentException(
-                    field + "에는 0 이상의 숫자가 필요합니다");
-        }
-        return value.decimalValue();
-    }
-
-    private BigDecimal requiredRatio(JsonNode node, String field) {
-        BigDecimal value = requiredNonNegativeDecimal(node, field);
-        if (value.compareTo(BigDecimal.ONE) > 0) {
-            throw new IllegalArgumentException(
-                    field + "에는 0 이상 1 이하의 비율이 필요합니다");
-        }
-        return value;
-    }
-
-    private List<String> stringList(JsonNode node) {
+    private List<String> stringList(JsonNode node, String fieldName) {
         if (node.isMissingNode() || node.isNull()) {
             return List.of();
         }
         if (!node.isArray()) {
             throw new IllegalArgumentException(
-                    "기관 심사 사유에는 문자열 배열이 필요합니다");
+                    fieldName + "에는 문자열 배열이 필요합니다");
         }
 
         List<String> result = new ArrayList<>();
         node.forEach(item -> {
             if (!item.isTextual()) {
                 throw new IllegalArgumentException(
-                        "기관 심사 사유에는 문자열 배열이 필요합니다");
+                        fieldName + "에는 문자열 배열이 필요합니다");
             }
             result.add(item.textValue());
         });
         return List.copyOf(result);
     }
 
-    private BigDecimal percentage(BigDecimal amount, BigDecimal ratio)
-    {
-        return amount.multiply(ratio);
-    }
-
-    private BigDecimal requireNonNegative(BigDecimal value, String fieldName)
-    {
-        if (value == null || value.compareTo(ZERO) < 0)
-        {
+    private BigDecimal requireNonNegative(
+            BigDecimal value,
+            String fieldName
+    ) {
+        if (value == null || value.compareTo(ZERO) < 0) {
             throw new IllegalArgumentException(
                     fieldName + "은 0 이상이어야 합니다");
         }
@@ -365,15 +286,5 @@ public class YouthGuaranteedMonthlyRentLoanEstimateCalculator
             }
         }
         return result;
-    }
-
-    private record PolicyParameters(
-            int termMonths,
-            BigDecimal maximumMonthlyRentLoanAmount,
-            BigDecimal newContractDepositRatio,
-            BigDecimal newContractCombinedRatio,
-            BigDecimal renewalDepositRatio,
-            List<String> institutionReviewReasons
-    ) {
     }
 }

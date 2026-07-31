@@ -6,10 +6,12 @@ import com.example.youth_housing_finance.domain.loan.model.LoanContractType;
 import com.example.youth_housing_finance.domain.loan.model.LoanHousingType;
 import com.example.youth_housing_finance.domain.loan.model.LoanProductTermDetail;
 import com.example.youth_housing_finance.domain.loan.model.LoanProductTerms;
-import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
@@ -23,12 +25,13 @@ class YouthGuaranteedMonthlyRentLoanEstimateCalculatorTest {
             "NHUF_YOUTH_GUARANTEED_MONTHLY_RENT";
 
     private final YouthGuaranteedMonthlyRentLoanEstimateCalculator calculator =
-            new YouthGuaranteedMonthlyRentLoanEstimateCalculator();
+            new YouthGuaranteedMonthlyRentLoanEstimateCalculator(
+                    new JsonLoanLimitPolicyEvaluator());
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     @Test
     void calculatesDepositFirstAndMonthlyRentFirstForNewContract()
-            throws JsonProcessingException {
+            throws IOException {
         LoanInterestEstimate result = calculator.calculate(
                 scenario(
                         LoanContractType.NEW,
@@ -40,7 +43,7 @@ class YouthGuaranteedMonthlyRentLoanEstimateCalculatorTest {
                 policy());
 
         assertThat(result.requiresInstitutionReview()).isTrue();
-        assertThat(result.reviewReasons()).hasSize(2);
+        assertThat(result.reviewReasons()).hasSize(3);
 
         LoanAllocationEstimate depositFirst = option(
                 result,
@@ -73,7 +76,7 @@ class YouthGuaranteedMonthlyRentLoanEstimateCalculatorTest {
 
     @Test
     void appliesDepositIncreaseAmountForRenewalContract()
-            throws JsonProcessingException {
+            throws IOException {
         LoanInterestEstimate result = calculator.calculate(
                 scenario(
                         LoanContractType.RENEWAL,
@@ -103,7 +106,7 @@ class YouthGuaranteedMonthlyRentLoanEstimateCalculatorTest {
 
     @Test
     void usesDepositPlusTwentyFourMonthsRentAsJeonseAmount()
-            throws JsonProcessingException {
+            throws IOException {
         LoanInterestEstimate result = calculator.calculate(
                 scenario(
                         LoanContractType.NEW,
@@ -125,7 +128,7 @@ class YouthGuaranteedMonthlyRentLoanEstimateCalculatorTest {
 
     @Test
     void requiresDepositIncreaseAmountForRenewalContract()
-            throws JsonProcessingException {
+            throws IOException {
         LoanApplicationScenario scenario = scenario(
                 LoanContractType.RENEWAL,
                 "70000000",
@@ -187,24 +190,29 @@ class YouthGuaranteedMonthlyRentLoanEstimateCalculatorTest {
     }
 
     private LoanProductCalculationPolicy policy()
-            throws JsonProcessingException {
-        return new LoanProductCalculationPolicy(
-                PRODUCT_ID,
-                LoanCalculationType.GUARANTEED_MONTHLY_RENT,
-                objectMapper.readTree("""
-                        {
-                          "termMonths": 24,
-                          "maximumMonthlyRentLoanAmount": 500000,
-                          "newContractDepositRatio": 0.70,
-                          "newContractCombinedRatio": 0.80,
-                          "renewalDepositRatio": 0.70,
-                          "institutionReviewReasons": [
-                            "HUG 보증한도 미반영",
-                            "자산심사 가산금리 미반영"
-                          ]
-                        }
-                        """)
-        );
+            throws IOException {
+        try (InputStream input = getClass().getResourceAsStream(
+                "/seed/loan-product-calculation-policies.json")) {
+            if (input == null) {
+                throw new IllegalStateException(
+                        "대출상품 계산 정책 Seed를 찾을 수 없습니다");
+            }
+
+            for (JsonNode item : objectMapper.readTree(input)) {
+                if (PRODUCT_ID.equals(
+                        item.path("productId").textValue())) {
+                    return new LoanProductCalculationPolicy(
+                            item.path("productId").textValue(),
+                            LoanCalculationType.valueOf(
+                                    item.path("calculationType")
+                                            .textValue()),
+                            item.path("parameters")
+                    );
+                }
+            }
+            throw new IllegalStateException(
+                    "청년전용 보증부월세대출 계산 정책을 찾을 수 없습니다");
+        }
     }
 
     private LoanApplicationScenario scenario(
