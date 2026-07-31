@@ -1,0 +1,17 @@
+[
+  {
+    "productId": "NHUF_YOUTH_GUARANTEED_MONTHLY_RENT",
+    "calculationType": "GUARANTEED_MONTHLY_RENT",
+    "parameters": {
+      "termMonths": 24,
+      "maximumMonthlyRentLoanAmount": 500000,
+      "newContractDepositRatio": 0.70,
+      "newContractCombinedRatio": 0.80,
+      "renewalDepositRatio": 0.70,
+      "institutionReviewReasons": [
+        "주택도시보증공사 전세금안심대출보증 한도를 반영하지 않았습니다.",
+        "자산심사 부적격자에게 적용될 수 있는 가산금리를 반영하지 않았습니다."
+      ]
+    }
+  }
+]

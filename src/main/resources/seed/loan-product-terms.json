@@ -1,0 +1,26 @@
+[
+  {
+    "productId": "NHUF_YOUTH_GUARANTEED_MONTHLY_RENT",
+    "details": [
+      {
+        "componentType": "DEPOSIT",
+        "minimumInterestRate": 1.3,
+        "maximumInterestRate": 1.3,
+        "advertisedMaximumLoanAmount": 45000000,
+        "interestRateSummary": "보증금 대출금리는 연 1.3%입니다.",
+        "loanLimitSummary": "보증금 대출은 최대 4,500만원입니다. 신규계약은 전세금액의 70% 이내이며, 이때 전세금액은 임차보증금과 월세 24개월분의 합계입니다. 갱신계약은 보증금 증액금액 이내이면서 증액 후 임차보증금의 70% 이내입니다."
+      },
+      {
+        "componentType": "MONTHLY_RENT",
+        "minimumInterestRate": 0.0,
+        "maximumInterestRate": 1.0,
+        "advertisedMaximumLoanAmount": 12000000,
+        "interestRateSummary": "월세금은 월 20만원까지 연 0%, 월 20만원 초과분은 연 1.0%입니다.",
+        "loanLimitSummary": "월세금 대출은 최대 1,200만원이며, 24개월 기준 월 최대 50만원까지 가능합니다."
+      }
+    ],
+    "cautionText": "신규계약은 보증금 대출과 월세금 대출의 합계가 전세금액의 80% 이내여야 하며, 이때 전세금액은 임차보증금과 월세 24개월분의 합계입니다. 실제 한도는 주택도시보증공사의 전세금안심대출보증 규정에 따라 달라질 수 있습니다. 재직기간이 1년 미만이면 대출한도가 2천만원 이하로 제한될 수 있으며, 자산심사 부적격자는 가산금리가 부과될 수 있습니다.",
+    "officialUrl": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020701.jsp",
+    "verifiedDate": "2026-07-30"
+  }
+]

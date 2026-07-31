@@ -67,6 +67,9 @@ public class LoanApplicationScenarioEntity {
     @Column(nullable = false, precision = 19, scale = 2)
     private BigDecimal deposit;
 
+    @Column(precision = 19, scale = 2)
+    private BigDecimal depositIncreaseAmount;
+
     @Column(nullable = false, precision = 19, scale = 2)
     private BigDecimal monthlyRent;
 
