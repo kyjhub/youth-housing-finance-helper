@@ -131,6 +131,14 @@
           }
         }
       },
+      "interestRatePolicy": {
+        "source": {
+          "type": "PRODUCT_TERMS"
+        },
+        "model": {
+          "type": "COMPONENT_RATE_RANGE"
+        }
+      },
       "allocationPriorities": [
         "DEPOSIT_FIRST",
         "MONTHLY_RENT_FIRST"
@@ -215,24 +223,32 @@
           }
         }
       },
-      "interestRateTiers": [
-        {
-          "maximumAnnualIncome": 20000000,
-          "interestRate": 2.2
+      "interestRatePolicy": {
+        "source": {
+          "type": "INLINE"
         },
-        {
-          "maximumAnnualIncome": 40000000,
-          "interestRate": 2.5
-        },
-        {
-          "maximumAnnualIncome": 60000000,
-          "interestRate": 2.9
-        },
-        {
-          "maximumAnnualIncome": 75000000,
-          "interestRate": 3.3
+        "model": {
+          "type": "INCOME_TIER",
+          "tiers": [
+            {
+              "maximumAnnualIncome": 20000000,
+              "interestRate": 2.2
+            },
+            {
+              "maximumAnnualIncome": 40000000,
+              "interestRate": 2.5
+            },
+            {
+              "maximumAnnualIncome": 60000000,
+              "interestRate": 2.9
+            },
+            {
+              "maximumAnnualIncome": 75000000,
+              "interestRate": 3.3
+            }
+          ]
         }
-      ],
+      },
       "institutionReviewReasons": [
         "담보 및 보증기관별 대출한도는 예상한도 계산에 반영하지 않았습니다.",
         "각종 우대금리와 자산심사 부적격자 가산금리는 예상이자 계산에 반영하지 않았습니다.",
@@ -291,43 +307,51 @@
           }
         }
       },
-      "incomeThresholds": [
-        20000000,
-        40000000,
-        60000000,
-        75000000
-      ],
-      "depositThresholds": [
-        50000000,
-        100000000,
-        150000000
-      ],
-      "interestRateMatrix": [
-        [
-          1.9,
-          2.0,
-          2.1,
-          2.2
-        ],
-        [
-          2.2,
-          2.3,
-          2.4,
-          2.5
-        ],
-        [
-          2.6,
-          2.7,
-          2.8,
-          2.9
-        ],
-        [
-          3.0,
-          3.1,
-          3.2,
-          3.3
-        ]
-      ],
+      "interestRatePolicy": {
+        "source": {
+          "type": "INLINE"
+        },
+        "model": {
+          "type": "INCOME_DEPOSIT_MATRIX",
+          "incomeThresholds": [
+            20000000,
+            40000000,
+            60000000,
+            75000000
+          ],
+          "depositThresholds": [
+            50000000,
+            100000000,
+            150000000
+          ],
+          "rates": [
+            [
+              1.9,
+              2.0,
+              2.1,
+              2.2
+            ],
+            [
+              2.2,
+              2.3,
+              2.4,
+              2.5
+            ],
+            [
+              2.6,
+              2.7,
+              2.8,
+              2.9
+            ],
+            [
+              3.0,
+              3.1,
+              3.2,
+              3.3
+            ]
+          ]
+        }
+      },
       "institutionReviewReasons": [
         "담보 및 보증기관별 대출한도는 예상한도 계산에 반영하지 않았습니다.",
         "각종 우대금리와 자산심사 부적격자 가산금리는 예상이자 계산에 반영하지 않았습니다."
@@ -385,94 +409,102 @@
           }
         }
       },
-      "specialInterestRateBaseDurationYears": 4,
-      "interestRateEligibilityRules": [
-        {
-          "when": {
-            "field": "ANNUAL_INCOME",
-            "operator": "GT",
-            "value": 130000000
-          },
-          "requires": {
-            "field": "IS_DUAL_INCOME_HOUSEHOLD",
-            "operator": "EQ",
-            "value": true
-          },
-          "message": "연소득 1.3억원 초과 금리구간은 맞벌이 가구에만 적용할 수 있습니다."
+      "interestRatePolicy": {
+        "source": {
+          "type": "INLINE"
+        },
+        "model": {
+          "type": "INCOME_DEPOSIT_MATRIX",
+          "specialInterestRateBaseDurationYears": 4,
+          "eligibilityRules": [
+            {
+              "when": {
+                "field": "ANNUAL_INCOME",
+                "operator": "GT",
+                "value": 130000000
+              },
+              "requires": {
+                "field": "IS_DUAL_INCOME_HOUSEHOLD",
+                "operator": "EQ",
+                "value": true
+              },
+              "message": "연소득 1.3억원 초과 금리구간은 맞벌이 가구에만 적용할 수 있습니다."
+            }
+          ],
+          "incomeThresholds": [
+            20000000,
+            40000000,
+            60000000,
+            75000000,
+            100000000,
+            130000000,
+            150000000,
+            170000000,
+            200000000
+          ],
+          "depositThresholds": [
+            50000000,
+            100000000,
+            150000000
+          ],
+          "rates": [
+            [
+              1.30,
+              1.40,
+              1.50,
+              1.60
+            ],
+            [
+              1.60,
+              1.70,
+              1.80,
+              1.90
+            ],
+            [
+              1.90,
+              2.00,
+              2.10,
+              2.20
+            ],
+            [
+              2.20,
+              2.30,
+              2.40,
+              2.50
+            ],
+            [
+              2.55,
+              2.65,
+              2.75,
+              2.85
+            ],
+            [
+              2.90,
+              3.00,
+              3.10,
+              3.20
+            ],
+            [
+              3.25,
+              3.35,
+              3.45,
+              3.55
+            ],
+            [
+              3.60,
+              3.70,
+              3.80,
+              3.90
+            ],
+            [
+              4.00,
+              4.10,
+              4.20,
+              4.30
+            ]
+          ]
         }
-      ],
-      "incomeThresholds": [
-        20000000,
-        40000000,
-        60000000,
-        75000000,
-        100000000,
-        130000000,
-        150000000,
-        170000000,
-        200000000
-      ],
-      "depositThresholds": [
-        50000000,
-        100000000,
-        150000000
-      ],
-      "interestRateMatrix": [
-        [
-          1.30,
-          1.40,
-          1.50,
-          1.60
-        ],
-        [
-          1.60,
-          1.70,
-          1.80,
-          1.90
-        ],
-        [
-          1.90,
-          2.00,
-          2.10,
-          2.20
-        ],
-        [
-          2.20,
-          2.30,
-          2.40,
-          2.50
-        ],
-        [
-          2.55,
-          2.65,
-          2.75,
-          2.85
-        ],
-        [
-          2.90,
-          3.00,
-          3.10,
-          3.20
-        ],
-        [
-          3.25,
-          3.35,
-          3.45,
-          3.55
-        ],
-        [
-          3.60,
-          3.70,
-          3.80,
-          3.90
-        ],
-        [
-          4.00,
-          4.10,
-          4.20,
-          4.30
-        ]
-      ],
+      },
       "assumptions": [
         "월 예상이자는 기본 4년 특례금리표를 기준으로 계산합니다."
       ],
@@ -583,38 +615,46 @@
           }
         }
       },
-      "incomeThresholds": [
-        20000000,
-        40000000,
-        60000000,
-        75000000
-      ],
-      "depositThresholds": [
-        50000000,
-        100000000
-      ],
-      "interestRateMatrix": [
-        [
-          2.5,
-          2.6,
-          2.7
-        ],
-        [
-          2.7,
-          2.8,
-          2.9
-        ],
-        [
-          3.0,
-          3.1,
-          3.2
-        ],
-        [
-          3.3,
-          3.4,
-          3.5
-        ]
-      ],
+      "interestRatePolicy": {
+        "source": {
+          "type": "INLINE"
+        },
+        "model": {
+          "type": "INCOME_DEPOSIT_MATRIX",
+          "incomeThresholds": [
+            20000000,
+            40000000,
+            60000000,
+            75000000
+          ],
+          "depositThresholds": [
+            50000000,
+            100000000
+          ],
+          "rates": [
+            [
+              2.5,
+              2.6,
+              2.7
+            ],
+            [
+              2.7,
+              2.8,
+              2.9
+            ],
+            [
+              3.0,
+              3.1,
+              3.2
+            ],
+            [
+              3.3,
+              3.4,
+              3.5
+            ]
+          ]
+        }
+      },
       "institutionReviewReasons": [
         "담보 및 보증기관별 대출한도는 예상한도 계산에 반영하지 않았습니다.",
         "각종 우대금리는 예상이자 계산에 반영하지 않았습니다.",
@@ -661,7 +701,15 @@
           "componentType": "MONTHLY_RENT"
         }
       },
-      "fixedInterestRate": 1.3,
+      "interestRatePolicy": {
+        "source": {
+          "type": "INLINE"
+        },
+        "model": {
+          "type": "FIXED",
+          "interestRate": 1.3
+        }
+      },
       "assumptions": [
         "월세금 대출 이자는 24개월분이 모두 실행된 최대 잔액을 기준으로 계산합니다.",
         "예상한도와 월 예상이자는 최초 대출 실행을 기준으로 계산합니다."
@@ -713,7 +761,15 @@
           "componentType": "MONTHLY_RENT"
         }
       },
-      "fixedInterestRate": 1.8,
+      "interestRatePolicy": {
+        "source": {
+          "type": "INLINE"
+        },
+        "model": {
+          "type": "FIXED",
+          "interestRate": 1.8
+        }
+      },
       "assumptions": [
         "월세금 대출 이자는 24개월분이 모두 실행된 최대 잔액을 기준으로 계산합니다.",
         "예상한도와 월 예상이자는 최초 대출 실행을 기준으로 계산합니다."
@@ -723,6 +779,225 @@
         "한국주택금융공사 월세자금보증에 따른 담보별 대출한도는 예상한도 계산에 반영하지 않았습니다.",
         "자산심사 부적격자에게 적용될 수 있는 가산금리는 예상이자 계산에 반영하지 않았습니다.",
         "대출 기한연장 시 적용되는 일부 상환 또는 0.1%p 가산금리는 예상이자 계산에 반영하지 않았습니다."
+      ]
+    }
+  },
+  {
+    "productId": "WOORI_JEONSE_HF_GUARANTEE",
+    "calculationType": "RATE_OPTION_JEONSE",
+    "parameters": {
+      "loanLimitPolicy": {
+        "maximumAmountRules": [
+          {
+            "when": {
+              "field": "OWNED_HOME_COUNT",
+              "operator": "EQ",
+              "value": 0
+            },
+            "amount": 444000000
+          },
+          {
+            "when": {
+              "field": "OWNED_HOME_COUNT",
+              "operator": "EQ",
+              "value": 1
+            },
+            "amount": 222000000
+          }
+        ],
+        "requiredFields": [
+          "OWNED_HOME_COUNT",
+          "TARGET_HOUSE_DEPOSIT"
+        ],
+        "rule": {
+          "operator": "MIN",
+          "operands": [
+            {
+              "type": "MAXIMUM_LOAN_AMOUNT"
+            },
+            {
+              "type": "MULTIPLY",
+              "field": "TARGET_HOUSE_DEPOSIT",
+              "factor": 0.80
+            }
+          ]
+        }
+      },
+      "interestRatePolicy": {
+        "source": {
+          "type": "FINLIFE_DB",
+          "financialCompanyNumber": "0010001",
+          "financialProductCode": "10561",
+          "disclosureSelection": "LATEST"
+        },
+        "model": {
+          "type": "RATE_OPTIONS",
+          "displayAllOptions": true,
+          "calculateMonthlyInterestForRepaymentTypeCodes": [
+            "S"
+          ],
+          "interestRateMayChangeForRateTypeCodes": [
+            "C"
+          ]
+        }
+      },
+      "assumptions": [
+        "분할상환 옵션은 최소·최대금리만 표시하고 월 이자와 월 납입액은 계산하지 않습니다.",
+        "만기일시상환 옵션의 월 예상이자는 대출원금이 유지된다는 가정으로 계산합니다.",
+        "변동금리 옵션의 월 예상이자는 Finlife DB의 최신 공시금리를 기준으로 하며 향후 금리 변경 시 달라질 수 있습니다."
+      ],
+      "institutionReviewReasons": [
+        "한국주택금융공사 보증서 발급 한도는 예상한도 계산에 반영하지 않았습니다.",
+        "대출신청금액이 2억2천2백만원을 초과할 때 적용되는 임대인 유형별 주택가격 요건은 반영하지 않았습니다.",
+        "기존 대출, 보증채무 및 현금서비스에 따른 한도 차감은 반영하지 않았습니다.",
+        "1년 미만 재직자의 소득환산 제한은 반영하지 않았습니다.",
+        "대출 기한연장 시 1주택자에게 적용되는 초과 대출금 감액은 반영하지 않았습니다."
+      ]
+    }
+  },
+  {
+    "productId": "WOORI_SMART_JEONSE_SGI",
+    "calculationType": "RATE_OPTION_JEONSE",
+    "parameters": {
+      "loanLimitRangePolicy": {
+        "requiredFields": [
+          "TARGET_HOUSE_DEPOSIT"
+        ],
+        "referenceLowerLimit": {
+          "operator": "MIN",
+          "operands": [
+            {
+              "type": "FIXED_AMOUNT",
+              "amount": 150000000
+            },
+            {
+              "type": "MULTIPLY",
+              "field": "TARGET_HOUSE_DEPOSIT",
+              "factor": 0.80
+            }
+          ]
+        },
+        "estimatedUpperLimit": {
+          "operator": "MIN",
+          "operands": [
+            {
+              "type": "FIXED_AMOUNT",
+              "amount": 500000000
+            },
+            {
+              "type": "MULTIPLY",
+              "field": "TARGET_HOUSE_DEPOSIT",
+              "factor": 0.80
+            }
+          ]
+        }
+      },
+      "interestRatePolicy": {
+        "source": {
+          "type": "FINLIFE_DB",
+          "financialCompanyNumber": "0010001",
+          "financialProductCode": "10562",
+          "disclosureSelection": "LATEST"
+        },
+        "model": {
+          "type": "RATE_OPTIONS",
+          "displayAllOptions": true,
+          "calculateMonthlyInterestForRepaymentTypeCodes": [
+            "S"
+          ],
+          "interestRateMayChangeForRateTypeCodes": [
+            "C"
+          ],
+          "requireRequestedLoanAmountForInterestCalculation": true
+        }
+      },
+      "assumptions": [
+        "공개된 신용점수 구간 중 최저 구간의 1억5천만원 한도와 최대 5억원 한도를 기준으로 단순 예상범위를 계산합니다.",
+        "분할상환 옵션은 최소·최대금리만 표시하고 월 이자와 월 납입액은 계산하지 않습니다.",
+        "만기일시상환 옵션은 사용자가 입력한 희망 대출금액을 기준으로 월 예상이자를 계산합니다.",
+        "변동금리 옵션의 월 예상이자는 Finlife DB의 최신 공시금리를 기준으로 하며 향후 금리 변경 시 달라질 수 있습니다."
+      ],
+      "institutionReviewReasons": [
+        "1억5천만원은 공개된 신용점수 구간 중 최저 구간을 기준으로 계산한 참고 금액이며, 보장되는 최소 대출한도가 아닙니다. 실제 한도는 신용점수와 은행·보증기관 심사 결과에 따라 더 낮아지거나 대출이 거절될 수 있습니다.",
+        "서울보증보험 보증한도는 예상한도 계산에 반영하지 않았습니다.",
+        "연소득과 부채금액을 반영한 금융비용부담률 심사는 반영하지 않았습니다.",
+        "1주택자의 대출비율에 따른 총부채원리금 비용 심사는 반영하지 않았습니다.",
+        "대출 기한연장 시 주택 보유자에게 적용되는 3억원 한도와 초과 대출금 감액은 반영하지 않았습니다."
+      ]
+    }
+  },
+  {
+    "productId": "IBK_I_ONE_JEONSE_SGI",
+    "calculationType": "RATE_OPTION_JEONSE",
+    "parameters": {
+      "loanLimitPolicy": {
+        "minimumEligibleLoanAmount": 5000000,
+        "maximumAmountRules": [
+          {
+            "default": true,
+            "amount": 500000000
+          }
+        ],
+        "requiredFields": [
+          "TARGET_HOUSE_DEPOSIT"
+        ],
+        "rule": {
+          "operator": "MIN",
+          "operands": [
+            {
+              "type": "MAXIMUM_LOAN_AMOUNT"
+            },
+            {
+              "type": "MULTIPLY",
+              "field": "TARGET_HOUSE_DEPOSIT",
+              "factor": 0.80
+            }
+          ]
+        }
+      },
+      "interestRatePolicy": {
+        "source": {
+          "type": "INLINE"
+        },
+        "model": {
+          "type": "RATE_OPTIONS",
+          "options": [
+            {
+              "repaymentTypeCode": "S",
+              "repaymentTypeName": "일시상환방식",
+              "interestRateTypeCode": "F",
+              "interestRateTypeName": "고정금리",
+              "minimumInterestRate": 4.953,
+              "maximumInterestRate": 6.367
+            },
+            {
+              "repaymentTypeCode": "S",
+              "repaymentTypeName": "일시상환방식",
+              "interestRateTypeCode": "C",
+              "interestRateTypeName": "변동금리",
+              "minimumInterestRate": 3.987,
+              "maximumInterestRate": 5.401
+            }
+          ],
+          "displayAllOptions": true,
+          "calculateMonthlyInterestForRepaymentTypeCodes": [
+            "S"
+          ],
+          "interestRateMayChangeForRateTypeCodes": [
+            "C"
+          ],
+          "requireRequestedLoanAmountForInterestCalculation": true
+        }
+      },
+      "assumptions": [
+        "대출한도는 최소 실행금액 500만원 이상이면서 최대 5억원 및 임차보증금의 80% 이내인 범위로 계산합니다.",
+        "일시상환방식의 월 예상이자는 사용자가 입력한 희망 대출금액을 기준으로 계산합니다.",
+        "변동금리 옵션의 월 예상이자는 향후 금리 변경 시 달라질 수 있습니다."
+      ],
+      "institutionReviewReasons": [
+        "서울보증보험 보증서상 가능한 대출한도는 예상한도 계산에 반영하지 않았습니다.",
+        "실제 대출한도는 IBK기업은행 내부 신용등급과 심사 결과에 따라 더 낮아지거나 대출이 거절될 수 있습니다.",
+        "각종 우대금리와 세부 적용조건은 IBK기업은행 공식 안내에서 확인해야 합니다."
       ]
     }
   }
