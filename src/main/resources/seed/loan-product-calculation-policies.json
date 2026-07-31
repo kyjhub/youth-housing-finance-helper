@@ -671,34 +671,27 @@
           "MONTHLY_RENT_CONVERSION_MONTHS": 24,
           "MAXIMUM_MONTHLY_RENT_LOAN_AMOUNT_PER_MONTH": 600000
         },
-        "componentLimitPolicies": {
-          "MONTHLY_RENT": {
-            "rule": {
-              "operator": "MIN",
-              "requiredFields": [
-                "TARGET_HOUSE_MONTHLY_RENT"
-              ],
-              "operands": [
-                {
-                  "type": "COMPONENT_ADVERTISED_MAXIMUM"
-                },
-                {
-                  "type": "MULTIPLY",
-                  "field": "TARGET_HOUSE_MONTHLY_RENT",
-                  "factorReference": "MONTHLY_RENT_CONVERSION_MONTHS"
-                },
-                {
-                  "type": "MULTIPLY",
-                  "constant": "MAXIMUM_MONTHLY_RENT_LOAN_AMOUNT_PER_MONTH",
-                  "factorReference": "MONTHLY_RENT_CONVERSION_MONTHS"
-                }
-              ]
+        "requiredFields": [
+          "TARGET_HOUSE_MONTHLY_RENT"
+        ],
+        "rule": {
+          "operator": "MIN",
+          "operands": [
+            {
+              "type": "FIXED_AMOUNT",
+              "amount": 14400000
+            },
+            {
+              "type": "MULTIPLY",
+              "field": "TARGET_HOUSE_MONTHLY_RENT",
+              "factorReference": "MONTHLY_RENT_CONVERSION_MONTHS"
+            },
+            {
+              "type": "MULTIPLY",
+              "constant": "MAXIMUM_MONTHLY_RENT_LOAN_AMOUNT_PER_MONTH",
+              "factorReference": "MONTHLY_RENT_CONVERSION_MONTHS"
             }
-          }
-        },
-        "totalLimitPolicy": {
-          "type": "COMPONENT_LIMIT",
-          "componentType": "MONTHLY_RENT"
+          ]
         }
       },
       "interestRatePolicy": {
@@ -731,34 +724,27 @@
           "MONTHLY_RENT_CONVERSION_MONTHS": 24,
           "MAXIMUM_MONTHLY_RENT_LOAN_AMOUNT_PER_MONTH": 600000
         },
-        "componentLimitPolicies": {
-          "MONTHLY_RENT": {
-            "rule": {
-              "operator": "MIN",
-              "requiredFields": [
-                "TARGET_HOUSE_MONTHLY_RENT"
-              ],
-              "operands": [
-                {
-                  "type": "COMPONENT_ADVERTISED_MAXIMUM"
-                },
-                {
-                  "type": "MULTIPLY",
-                  "field": "TARGET_HOUSE_MONTHLY_RENT",
-                  "factorReference": "MONTHLY_RENT_CONVERSION_MONTHS"
-                },
-                {
-                  "type": "MULTIPLY",
-                  "constant": "MAXIMUM_MONTHLY_RENT_LOAN_AMOUNT_PER_MONTH",
-                  "factorReference": "MONTHLY_RENT_CONVERSION_MONTHS"
-                }
-              ]
+        "requiredFields": [
+          "TARGET_HOUSE_MONTHLY_RENT"
+        ],
+        "rule": {
+          "operator": "MIN",
+          "operands": [
+            {
+              "type": "FIXED_AMOUNT",
+              "amount": 14400000
+            },
+            {
+              "type": "MULTIPLY",
+              "field": "TARGET_HOUSE_MONTHLY_RENT",
+              "factorReference": "MONTHLY_RENT_CONVERSION_MONTHS"
+            },
+            {
+              "type": "MULTIPLY",
+              "constant": "MAXIMUM_MONTHLY_RENT_LOAN_AMOUNT_PER_MONTH",
+              "factorReference": "MONTHLY_RENT_CONVERSION_MONTHS"
             }
-          }
-        },
-        "totalLimitPolicy": {
-          "type": "COMPONENT_LIMIT",
-          "componentType": "MONTHLY_RENT"
+          ]
         }
       },
       "interestRatePolicy": {

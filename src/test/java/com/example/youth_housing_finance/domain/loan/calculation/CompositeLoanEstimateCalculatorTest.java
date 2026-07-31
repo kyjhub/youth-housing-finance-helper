@@ -19,27 +19,26 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-class YouthGuaranteedMonthlyRentLoanEstimateCalculatorTest {
+class CompositeLoanEstimateCalculatorTest {
 
     private static final String PRODUCT_ID =
             "NHUF_YOUTH_GUARANTEED_MONTHLY_RENT";
 
-    private final YouthGuaranteedMonthlyRentLoanEstimateCalculator calculator =
-            new YouthGuaranteedMonthlyRentLoanEstimateCalculator(
+    private final CompositeLoanEstimateCalculator calculator =
+            new CompositeLoanEstimateCalculator(
                     new JsonLoanLimitPolicyEvaluator());
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     @Test
     void calculatesDepositFirstAndMonthlyRentFirstForNewContract()
             throws IOException {
-        LoanInterestEstimate result = calculator.calculate(
+        LoanInterestEstimate result = calculate(
                 scenario(
                         LoanContractType.NEW,
                         "65000000",
                         null,
                         "700000",
                         "50000000"),
-                terms(),
                 policy());
 
         assertThat(result.requiresInstitutionReview()).isTrue();
@@ -77,14 +76,13 @@ class YouthGuaranteedMonthlyRentLoanEstimateCalculatorTest {
     @Test
     void appliesDepositIncreaseAmountForRenewalContract()
             throws IOException {
-        LoanInterestEstimate result = calculator.calculate(
+        LoanInterestEstimate result = calculate(
                 scenario(
                         LoanContractType.RENEWAL,
                         "70000000",
                         "10000000",
                         "700000",
                         "20000000"),
-                terms(),
                 policy());
 
         LoanAllocationEstimate depositFirst = option(
@@ -107,14 +105,13 @@ class YouthGuaranteedMonthlyRentLoanEstimateCalculatorTest {
     @Test
     void usesDepositPlusTwentyFourMonthsRentAsJeonseAmount()
             throws IOException {
-        LoanInterestEstimate result = calculator.calculate(
+        LoanInterestEstimate result = calculate(
                 scenario(
                         LoanContractType.NEW,
                         "30000000",
                         null,
                         "500000",
                         "30000000"),
-                terms(),
                 policy());
 
         LoanAllocationEstimate depositFirst = option(
@@ -136,12 +133,21 @@ class YouthGuaranteedMonthlyRentLoanEstimateCalculatorTest {
                 "700000",
                 "20000000");
 
-        assertThatThrownBy(() -> calculator.calculate(
-                scenario,
-                terms(),
-                policy()))
+        assertThatThrownBy(() -> calculate(scenario, policy()))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("보증금 증액분");
+    }
+
+    private LoanInterestEstimate calculate(
+            LoanApplicationScenario scenario,
+            LoanProductCalculationPolicy policy
+    ) {
+        return calculator.calculate(new LoanCalculationContext(
+                null,
+                scenario,
+                terms(),
+                policy,
+                LocalDate.of(2026, 7, 31)));
     }
 
     private LoanAllocationEstimate option(

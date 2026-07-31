@@ -16,7 +16,7 @@ import java.util.Objects;
 
 @Service
 @RequiredArgsConstructor
-public class YouthGuaranteedMonthlyRentLoanEstimateCalculator implements LoanEstimateCalculator {
+public class CompositeLoanEstimateCalculator implements LoanEstimateCalculator {
 
     private static final BigDecimal ZERO = BigDecimal.ZERO;
     private static final BigDecimal INTEREST_DIVISOR =
@@ -31,11 +31,11 @@ public class YouthGuaranteedMonthlyRentLoanEstimateCalculator implements LoanEst
     }
 
     @Override
-    public LoanInterestEstimate calculate(
-            LoanApplicationScenario scenario,
-            LoanProductTerms terms,
-            LoanProductCalculationPolicy policy
-    ) {
+    public LoanInterestEstimate calculate(LoanCalculationContext context) {
+        Objects.requireNonNull(context, "대출 계산 컨텍스트는 null일 수 없습니다");
+        LoanApplicationScenario scenario = context.applicationScenario();
+        LoanProductTerms terms = context.productTerms();
+        LoanProductCalculationPolicy policy = context.calculationPolicy();
         validateCommonArguments(scenario, terms, policy);
 
         JsonNode parameters = Objects.requireNonNull(
