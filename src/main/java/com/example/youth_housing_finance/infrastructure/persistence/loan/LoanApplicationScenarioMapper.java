@@ -25,6 +25,7 @@ public final class LoanApplicationScenarioMapper {
                         entity.getDesiredRegion().getName()),
                 entity.getTargetHouseUrbanAreaStatus(),
                 entity.getDeposit(),
+                entity.getDepositIncreaseAmount(),
                 entity.getMonthlyRent(),
                 entity.getMaintenanceFee(),
                 entity.getExclusiveArea(),

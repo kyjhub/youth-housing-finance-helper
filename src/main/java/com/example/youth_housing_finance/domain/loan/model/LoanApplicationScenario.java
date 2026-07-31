@@ -13,6 +13,7 @@ public record LoanApplicationScenario(
         LegalDongCode desiredRegion,
         UrbanAreaStatus targetHouseUrbanAreaStatus,
         BigDecimal deposit,
+        BigDecimal depositIncreaseAmount,
         BigDecimal monthlyRent,
         BigDecimal maintenanceFee,
         BigDecimal exclusiveArea,

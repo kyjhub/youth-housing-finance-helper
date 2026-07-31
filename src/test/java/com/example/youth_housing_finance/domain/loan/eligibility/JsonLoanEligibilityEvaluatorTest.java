@@ -243,6 +243,7 @@ class JsonLoanEligibilityEvaluatorTest {
                 new LegalDongCode("1168010100", "서울특별시 강남구 역삼동"),
                 null,
                 deposit,
+                null,
                 BigDecimal.ZERO,
                 BigDecimal.ZERO,
                 null,
@@ -267,6 +268,7 @@ class JsonLoanEligibilityEvaluatorTest {
                 null,
                 null,
                 null,
+                null,
                 null);
     }
 
@@ -279,6 +281,7 @@ class JsonLoanEligibilityEvaluatorTest {
                 null,
                 null,
                 targetHouseType,
+                null,
                 null,
                 null,
                 null,

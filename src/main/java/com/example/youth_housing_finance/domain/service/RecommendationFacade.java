@@ -11,13 +11,11 @@ public class RecommendationFacade {
 
     private final YouthPolicyRecommendationService youthPolicyRecommendationService;
     private final FinlifeLoanRecommendationService finlifeLoanRecommendationService;
-    private final SeedFinancialProductRecommendationService seedFinancialProductRecommendationService;
 
     public RecommendationResult recommend(UserProfile profile) {
         return new RecommendationResult(
                 youthPolicyRecommendationService.recommend(profile),
-                finlifeLoanRecommendationService.recommend(profile),
-                seedFinancialProductRecommendationService.recommend(profile)
+                finlifeLoanRecommendationService.recommend(profile)
         );
     }
 }
