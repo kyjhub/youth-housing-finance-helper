@@ -44,4 +44,12 @@ public class LoanProductCalculationPolicyEntity {
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(nullable = false, columnDefinition = "jsonb")
     private JsonNode parameters;
+
+    void update(
+            LoanCalculationType calculationType,
+            JsonNode parameters
+    ) {
+        this.calculationType = calculationType;
+        this.parameters = parameters;
+    }
 }

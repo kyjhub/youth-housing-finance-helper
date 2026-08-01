@@ -5,6 +5,7 @@ import com.example.youth_housing_finance.infrastructure.external.molit.LawdCode;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.core.annotation.Order;
@@ -33,6 +34,7 @@ public class RegulatedAreaSeedInitializer implements ApplicationRunner {
                             LawdCode::code,
                             Function.identity()));
 
+    @Qualifier("externalDataObjectMapper")
     private final ObjectMapper objectMapper;
     private final RegulatedAreaJpaRepository repository;
 

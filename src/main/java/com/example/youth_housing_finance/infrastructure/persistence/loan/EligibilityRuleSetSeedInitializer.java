@@ -5,6 +5,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.core.annotation.Order;
@@ -24,6 +25,7 @@ public class EligibilityRuleSetSeedInitializer implements ApplicationRunner {
 
     private static final String SEED_PATH = "seed/loan-eligibility-rule-sets.json";
 
+    @Qualifier("externalDataObjectMapper")
     private final ObjectMapper objectMapper;
     private final EligibilityRuleSetJpaRepository repository;
     private final LoanProductJpaRepository productRepository;

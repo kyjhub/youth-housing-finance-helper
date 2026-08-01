@@ -9,13 +9,11 @@ public record LoanApplicationScenario(
         LoanContractType contractType,
         LoanHousingType housingType,
         TargetHouseType targetHouseType,
-        Long referenceTransactionId,
         LegalDongCode desiredRegion,
         UrbanAreaStatus targetHouseUrbanAreaStatus,
         BigDecimal deposit,
         BigDecimal depositIncreaseAmount,
         BigDecimal monthlyRent,
-        BigDecimal maintenanceFee,
         BigDecimal exclusiveArea,
         BigDecimal requestedLoanAmount,
         Instant createdAt

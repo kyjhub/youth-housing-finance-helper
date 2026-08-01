@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="청년 주거 대출상품 추천을 위한 대상주택 정보 입력 화면">
+    <title>대상주택 정보 | 청년 주거 금융 도우미</title>
+    <link rel="stylesheet" href="/css/applicant.css">
+    <link rel="stylesheet" href="/css/target-house.css">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="/" aria-label="청년 주거 금융 도우미 홈">
+        <span class="brand-mark" aria-hidden="true">Y</span>
+        <span>청년 주거 금융 도우미</span>
+    </a>
+    <span class="prototype-badge">검증용 프로토타입</span>
+</header>
+
+<main>
+    <section class="hero" aria-labelledby="page-title">
+        <p class="eyebrow">STEP 2 · 대상주택 정보</p>
+        <h1 id="page-title">원하는 주택 조건으로<br>대출상품을 좁혀보세요.</h1>
+        <p class="hero-description">
+            임대차계약과 대상주택 정보를 입력하면 신청자 조건에 맞는 상품 중
+            주택 조건까지 충족하는 상품의 예상 한도와 월 이자를 계산할 수 있습니다.
+        </p>
+        <div class="step-indicator" aria-label="추천 진행 단계">
+            <div class="step completed"><span>✓</span><strong>신청자 정보</strong></div>
+            <div class="step-line completed" aria-hidden="true"></div>
+            <div class="step active"><span>2</span><strong>대상주택</strong></div>
+            <div class="step-line" aria-hidden="true"></div>
+            <div class="step"><span>3</span><strong>추천 결과</strong></div>
+        </div>
+    </section>
+
+    <form id="target-house-form" class="form-shell" novalidate>
+        <div id="applicant-gate" class="message gate-message" role="alert" hidden>
+            <strong>신청자 정보가 없습니다.</strong>
+            <span>먼저 신청자 정보를 입력한 뒤 대상주택 화면으로 이동해 주세요.</span>
+            <a class="inline-link" href="/">신청자 정보 입력하기</a>
+        </div>
+        <div id="form-message" class="message" role="alert" hidden></div>
+
+        <fieldset id="target-house-fields" class="page-fieldset">
+            <section class="form-section" aria-labelledby="contract-title">
+                <div class="section-heading">
+                    <span class="section-number">01</span>
+                    <div>
+                        <h2 id="contract-title">계약 정보</h2>
+                        <p>집주인과 체결하는 임대차계약의 형태와 임차 방식을 선택해 주세요.</p>
+                    </div>
+                </div>
+
+                <div class="field-grid">
+                    <div class="field">
+                        <label for="contract-type">임대차계약 종류 <span class="required">필수</span></label>
+                        <select id="contract-type" name="contractType" required>
+                            <option value="">선택해 주세요</option>
+                            <option value="NEW">새로운 임대차계약</option>
+                            <option value="RENEWAL">기존 임대차계약 갱신</option>
+                        </select>
+                        <small>대출 만기 연장이 아니라 집주인과의 임대차계약을 기준으로 합니다.</small>
+                    </div>
+
+                    <div class="field">
+                        <label for="housing-type">임차 방식 <span class="required">필수</span></label>
+                        <select id="housing-type" name="housingType" required>
+                            <option value="">선택해 주세요</option>
+                            <option value="JEONSE">전세</option>
+                            <option value="WOLSE">월세</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="renewal-fields" class="conditional-panel" hidden>
+                    <div class="field field-half">
+                        <label for="deposit-increase-amount">보증금 증가액 <span class="required">필수</span></label>
+                        <div class="input-with-unit">
+                            <input id="deposit-increase-amount" name="depositIncreaseAmount"
+                                   class="money-input" type="number" min="0" step="10000"
+                                   inputmode="numeric" data-required>
+                            <span>원</span>
+                        </div>
+                        <small class="money-preview"></small>
+                        <small>갱신 전 보증금과 비교해 증가한 금액을 입력해 주세요.</small>
+                    </div>
+                </div>
+            </section>
+
+            <section class="form-section" aria-labelledby="cost-title">
+                <div class="section-heading">
+                    <span class="section-number">02</span>
+                    <div>
+                        <h2 id="cost-title">임차금액과 희망 대출</h2>
+                        <p>계약서에 기재할 금액과 실제로 빌리고 싶은 금액을 입력해 주세요.</p>
+                    </div>
+                </div>
+
+                <div class="field-grid">
+                    <div class="field">
+                        <label for="deposit">임차보증금 <span class="required">필수</span></label>
+                        <div class="input-with-unit">
+                            <input id="deposit" name="deposit" class="money-input" type="number"
+                                   min="0" step="10000" inputmode="numeric" required>
+                            <span>원</span>
+                        </div>
+                        <small class="money-preview"></small>
+                    </div>
+
+                    <div id="monthly-rent-fields" class="field" hidden>
+                        <label for="monthly-rent">월세 <span class="required">필수</span></label>
+                        <div class="input-with-unit">
+                            <input id="monthly-rent" name="monthlyRent" class="money-input"
+                                   type="number" min="1" step="1" inputmode="numeric"
+                                   data-required>
+                            <span>원</span>
+                        </div>
+                        <small class="money-preview"></small>
+                    </div>
+
+                    <div class="field">
+                        <label for="requested-loan-amount">희망 대출금액 <span class="required">필수</span></label>
+                        <div class="input-with-unit">
+                            <input id="requested-loan-amount" name="requestedLoanAmount"
+                                   class="money-input" type="number" min="1" step="1"
+                                   inputmode="numeric" required>
+                            <span>원</span>
+                        </div>
+                        <small class="money-preview"></small>
+                        <small>상품 한도를 초과하면 계산된 최대한도를 기준으로 예상 이자를 표시합니다.</small>
+                    </div>
+                </div>
+            </section>
+
+            <section class="form-section" aria-labelledby="house-title">
+                <div class="section-heading">
+                    <span class="section-number">03</span>
+                    <div>
+                        <h2 id="house-title">주택 조건</h2>
+                        <p>지역·주택 종류·전용면적은 상품의 대상주택 조건을 판정하는 데 사용됩니다.</p>
+                    </div>
+                </div>
+
+                <div class="field-grid">
+                    <div class="field region-field">
+                        <label for="desired-region-search">대상주택 소재지 <span class="required">필수</span></label>
+                        <div class="search-control">
+                            <input id="desired-region-search" type="search" autocomplete="off"
+                                   placeholder="법정동명 또는 10자리 코드 검색"
+                                   aria-autocomplete="list" aria-controls="region-results"
+                                   aria-expanded="false" required>
+                            <div id="region-results" class="search-results" role="listbox" hidden></div>
+                        </div>
+                        <input id="desired-region-code" name="desiredRegionCode" type="hidden">
+                        <p id="selected-region" class="selected-region" hidden></p>
+                        <small>예: 서울특별시 관악구 봉천동</small>
+                    </div>
+
+                    <div class="field">
+                        <label for="target-house-type">대상주택 종류 <span class="required">필수</span></label>
+                        <select id="target-house-type" name="targetHouseType" required>
+                            <option value="">선택해 주세요</option>
+                            <option value="APARTMENT">아파트</option>
+                            <option value="OTHER">아파트 외 주택·주거용 오피스텔</option>
+                            <option value="UNKNOWN">모름</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="urban-area-status">도시지역 해당 여부 <span class="required">필수</span></label>
+                        <select id="urban-area-status" name="targetHouseUrbanAreaStatus" required>
+                            <option value="">선택해 주세요</option>
+                            <option value="URBAN">도시지역</option>
+                            <option value="NON_URBAN">도시지역이 아님</option>
+                            <option value="UNKNOWN">모름</option>
+                        </select>
+                        <small>토지이음 또는 관할 지자체의 도시관리계획으로 확인할 수 있습니다.</small>
+                    </div>
+
+                    <div class="field">
+                        <label for="exclusive-area">전용면적 <span class="required">필수</span></label>
+                        <div class="input-with-unit area-unit">
+                            <input id="exclusive-area" name="exclusiveArea" type="number"
+                                   min="0.01" max="9999.99" step="0.01" inputmode="decimal" required>
+                            <span>㎡</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="form-actions" aria-labelledby="recommend-title">
+                <div>
+                    <h2 id="recommend-title">대상주택 조건까지 준비됐습니다.</h2>
+                    <p>신청자와 대상주택 조건을 함께 평가해 예상 한도와 이자를 확인합니다.</p>
+                </div>
+                <div class="action-buttons">
+                    <button id="back-to-applicant" class="button secondary" type="button">
+                        ← 신청자 정보 수정
+                    </button>
+                    <button id="recommend-with-house" class="button primary" type="button">
+                        대출상품 추천받기
+                        <span aria-hidden="true">→</span>
+                    </button>
+                </div>
+                <p id="save-status" class="save-status" role="status" hidden></p>
+            </section>
+        </fieldset>
+    </form>
+</main>
+
+<script src="/js/target-house.js" defer></script>
+</body>
+</html>

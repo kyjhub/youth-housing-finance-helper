@@ -40,17 +40,21 @@ public class YouthPolicyEntity {
     private String bizPrdSeCd;
     private String bizPrdBgngYmd;
     private String bizPrdEndYmd;
+    @Column(columnDefinition = "text")
     private String bizPrdEtcCn;
     @Column(columnDefinition = "text")
     private String plcyAplyMthdCn;
     @Column(columnDefinition = "text")
     private String srngMthdCn;
+    @Column(columnDefinition = "text")
     private String aplyUrlAddr;
     @Column(columnDefinition = "text")
     private String sbmsnDcmntCn;
     @Column(columnDefinition = "text")
     private String etcMttrCn;
+    @Column(columnDefinition = "text")
     private String refUrlAddr1;
+    @Column(columnDefinition = "text")
     private String refUrlAddr2;
     private String sprtSclCnt;
     private String sprtArvlSeqYn;
@@ -61,6 +65,7 @@ public class YouthPolicyEntity {
     private String earnCndSeCd;
     private String earnMinAmt;
     private String earnMaxAmt;
+    @Column(columnDefinition = "text")
     private String earnEtcCn;
     @Column(columnDefinition = "text")
     private String addAplyQlfcCndCn;
@@ -73,6 +78,7 @@ public class YouthPolicyEntity {
     private String rgtrUpInstCdNm;
     private String rgtrHghrkInstCd;
     private String rgtrHghrkInstCdNm;
+    @Column(columnDefinition = "text")
     private String zipCd;
     private String plcyMajorCd;
     private String jobCd;

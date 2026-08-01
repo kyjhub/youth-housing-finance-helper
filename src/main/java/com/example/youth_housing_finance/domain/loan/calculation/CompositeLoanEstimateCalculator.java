@@ -2,8 +2,6 @@ package com.example.youth_housing_finance.domain.loan.calculation;
 
 import com.example.youth_housing_finance.domain.loan.model.LoanApplicationScenario;
 import com.example.youth_housing_finance.domain.loan.model.LoanComponentType;
-import com.example.youth_housing_finance.domain.loan.model.LoanProductTermDetail;
-import com.example.youth_housing_finance.domain.loan.model.LoanProductTerms;
 import com.fasterxml.jackson.databind.JsonNode;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -34,9 +32,8 @@ public class CompositeLoanEstimateCalculator implements LoanEstimateCalculator {
     public LoanInterestEstimate calculate(LoanCalculationContext context) {
         Objects.requireNonNull(context, "대출 계산 컨텍스트는 null일 수 없습니다");
         LoanApplicationScenario scenario = context.applicationScenario();
-        LoanProductTerms terms = context.productTerms();
         LoanProductCalculationPolicy policy = context.calculationPolicy();
-        validateCommonArguments(scenario, terms, policy);
+        validateCommonArguments(scenario, policy);
 
         JsonNode parameters = Objects.requireNonNull(
                 policy.parameters(),
@@ -50,7 +47,6 @@ public class CompositeLoanEstimateCalculator implements LoanEstimateCalculator {
         JsonLoanLimitPolicyEvaluator.LoanLimitEvaluation limitEvaluation =
                 loanLimitPolicyEvaluator.evaluate(
                         scenario,
-                        terms,
                         loanLimitPolicy);
 
         BigDecimal depositCap = componentLimit(
@@ -68,10 +64,12 @@ public class CompositeLoanEstimateCalculator implements LoanEstimateCalculator {
                 requestedAmount,
                 limitEvaluation.totalLimit()));
 
-        LoanProductTermDetail depositTerms =
-                findTerms(terms, LoanComponentType.DEPOSIT);
-        LoanProductTermDetail monthlyRentTerms =
-                findTerms(terms, LoanComponentType.MONTHLY_RENT);
+        ComponentRateRange depositRates = componentRateRange(
+                parameters,
+                LoanComponentType.DEPOSIT);
+        ComponentRateRange monthlyRentRates = componentRateRange(
+                parameters,
+                LoanComponentType.MONTHLY_RENT);
 
         List<LoanAllocationEstimate> allocationOptions =
                 allocationPriorities(parameters).stream()
@@ -80,13 +78,17 @@ public class CompositeLoanEstimateCalculator implements LoanEstimateCalculator {
                                 totalAllocation,
                                 depositCap,
                                 monthlyRentCap,
-                                depositTerms,
-                                monthlyRentTerms))
+                                depositRates,
+                                monthlyRentRates))
                         .toList();
 
         return new LoanInterestEstimate(
-                terms.productId(),
+                policy.productId(),
+                null,
+                limitEvaluation.totalLimit(),
+                totalAllocation,
                 allocationOptions,
+                List.of(),
                 stringList(
                         parameters.path("institutionReviewReasons"),
                         "기관 심사 사유"),
@@ -141,8 +143,8 @@ public class CompositeLoanEstimateCalculator implements LoanEstimateCalculator {
             BigDecimal totalAllocation,
             BigDecimal depositCap,
             BigDecimal monthlyRentCap,
-            LoanProductTermDetail depositTerms,
-            LoanProductTermDetail monthlyRentTerms
+            ComponentRateRange depositRates,
+            ComponentRateRange monthlyRentRates
     ) {
         BigDecimal depositAmount;
         BigDecimal monthlyRentAmount;
@@ -162,11 +164,11 @@ public class CompositeLoanEstimateCalculator implements LoanEstimateCalculator {
         LoanComponentEstimate depositEstimate = componentEstimate(
                 LoanComponentType.DEPOSIT,
                 won(depositAmount),
-                depositTerms);
+                depositRates);
         LoanComponentEstimate monthlyRentEstimate = componentEstimate(
                 LoanComponentType.MONTHLY_RENT,
                 won(monthlyRentAmount),
-                monthlyRentTerms);
+                monthlyRentRates);
 
         return new LoanAllocationEstimate(
                 priority,
@@ -182,23 +184,52 @@ public class CompositeLoanEstimateCalculator implements LoanEstimateCalculator {
     private LoanComponentEstimate componentEstimate(
             LoanComponentType componentType,
             BigDecimal amount,
-            LoanProductTermDetail terms
+            ComponentRateRange rates
     ) {
-        BigDecimal minimumRate = Objects.requireNonNull(
-                terms.minimumInterestRate(),
-                componentType + " 최저금리가 필요합니다");
-        BigDecimal maximumRate = Objects.requireNonNull(
-                terms.maximumInterestRate(),
-                componentType + " 최고금리가 필요합니다");
-
         return new LoanComponentEstimate(
                 componentType,
                 amount,
-                minimumRate,
-                maximumRate,
-                monthlyInterest(amount, minimumRate),
-                monthlyInterest(amount, maximumRate)
+                rates.minimumInterestRate(),
+                rates.maximumInterestRate(),
+                monthlyInterest(amount, rates.minimumInterestRate()),
+                monthlyInterest(amount, rates.maximumInterestRate())
         );
+    }
+
+    private ComponentRateRange componentRateRange(
+            JsonNode parameters,
+            LoanComponentType componentType
+    ) {
+        JsonNode interestRatePolicy = parameters.path("interestRatePolicy");
+        if (!"INLINE".equals(
+                interestRatePolicy.path("source").path("type").asText())) {
+            throw new IllegalArgumentException(
+                    "복합 대출상품 금리는 INLINE 출처여야 합니다");
+        }
+
+        JsonNode model = interestRatePolicy.path("model");
+        if (!"COMPONENT_RATE_RANGE".equals(model.path("type").asText())) {
+            throw new IllegalArgumentException(
+                    "복합 대출상품 금리는 COMPONENT_RATE_RANGE 모델이어야 합니다");
+        }
+
+        JsonNode component = model.path("components")
+                .path(componentType.name());
+        if (!component.isObject()) {
+            throw new IllegalArgumentException(
+                    componentType + " 금리 정책이 필요합니다");
+        }
+        BigDecimal minimumRate = requiredNonNegativeDecimal(
+                component,
+                "minimumInterestRate");
+        BigDecimal maximumRate = requiredNonNegativeDecimal(
+                component,
+                "maximumInterestRate");
+        if (minimumRate.compareTo(maximumRate) > 0) {
+            throw new IllegalArgumentException(
+                    componentType + " 최저금리는 최고금리보다 클 수 없습니다");
+        }
+        return new ComponentRateRange(minimumRate, maximumRate);
     }
 
     private BigDecimal monthlyInterest(
@@ -209,24 +240,11 @@ public class CompositeLoanEstimateCalculator implements LoanEstimateCalculator {
                 .divide(INTEREST_DIVISOR, 0, RoundingMode.HALF_UP);
     }
 
-    private LoanProductTermDetail findTerms(
-            LoanProductTerms terms,
-            LoanComponentType componentType
-    ) {
-        return terms.details().stream()
-                .filter(detail -> detail.componentType() == componentType)
-                .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException(
-                        componentType + " 상세정보가 필요합니다"));
-    }
-
     private void validateCommonArguments(
             LoanApplicationScenario scenario,
-            LoanProductTerms terms,
             LoanProductCalculationPolicy policy
     ) {
         Objects.requireNonNull(scenario, "대출 신청 시나리오는 null일 수 없습니다");
-        Objects.requireNonNull(terms, "대출상품 상세정보는 null일 수 없습니다");
         Objects.requireNonNull(policy, "대출상품 계산 정책은 null일 수 없습니다");
         Objects.requireNonNull(
                 scenario.contractType(),
@@ -237,10 +255,18 @@ public class CompositeLoanEstimateCalculator implements LoanEstimateCalculator {
                     "지원하지 않는 대출 계산 유형입니다: "
                             + policy.calculationType());
         }
-        if (!Objects.equals(terms.productId(), policy.productId())) {
+    }
+
+    private BigDecimal requiredNonNegativeDecimal(
+            JsonNode node,
+            String fieldName
+    ) {
+        JsonNode value = node.path(fieldName);
+        if (!value.isNumber() || value.decimalValue().compareTo(ZERO) < 0) {
             throw new IllegalArgumentException(
-                    "대출상품 상세정보와 계산 정책의 상품 ID가 일치하지 않습니다");
+                    fieldName + "에는 0 이상의 숫자가 필요합니다");
         }
+        return value.decimalValue();
     }
 
     private List<String> stringList(JsonNode node, String fieldName) {
@@ -286,5 +312,11 @@ public class CompositeLoanEstimateCalculator implements LoanEstimateCalculator {
             }
         }
         return result;
+    }
+
+    private record ComponentRateRange(
+            BigDecimal minimumInterestRate,
+            BigDecimal maximumInterestRate
+    ) {
     }
 }

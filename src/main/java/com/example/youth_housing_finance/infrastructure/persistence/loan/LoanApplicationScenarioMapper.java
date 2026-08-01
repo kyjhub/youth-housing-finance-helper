@@ -19,7 +19,6 @@ public final class LoanApplicationScenarioMapper {
                 entity.getContractType(),
                 entity.getHousingType(),
                 entity.getTargetHouseType(),
-                entity.getReferenceTransactionId(),
                 new LegalDongCode(
                         entity.getDesiredRegion().getCode(),
                         entity.getDesiredRegion().getName()),
@@ -27,7 +26,6 @@ public final class LoanApplicationScenarioMapper {
                 entity.getDeposit(),
                 entity.getDepositIncreaseAmount(),
                 entity.getMonthlyRent(),
-                entity.getMaintenanceFee(),
                 entity.getExclusiveArea(),
                 entity.getRequestedLoanAmount(),
                 entity.getCreatedAt()

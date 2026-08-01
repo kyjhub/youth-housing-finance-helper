@@ -2,6 +2,9 @@ package com.example.youth_housing_finance.domain.model;
 
 import java.math.BigDecimal;
 
+/**
+ * 청년정책 api용 도메인
+ */
 public record UserProfile(
         int age,
         BigDecimal annualIncome,

@@ -1,9 +1,10 @@
 package com.example.youth_housing_finance.infrastructure.persistence.loan;
 
-import com.example.youth_housing_finance.domain.loan.model.LoanComponentType;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.core.annotation.Order;
@@ -13,8 +14,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.util.List;
 
 @Component
@@ -24,9 +23,11 @@ public class LoanProductTermsSeedInitializer implements ApplicationRunner {
 
     private static final String SEED_PATH = "seed/loan-product-terms.json";
 
+    @Qualifier("externalDataObjectMapper")
     private final ObjectMapper objectMapper;
     private final LoanProductTermsJpaRepository repository;
     private final LoanProductJpaRepository productRepository;
+    private final EntityManager entityManager;
 
     @Override
     @Transactional
@@ -38,14 +39,27 @@ public class LoanProductTermsSeedInitializer implements ApplicationRunner {
                     new TypeReference<List<SeedItem>>() {
                     });
 
-            repository.saveAll(items.stream()
-                    .map(this::toEntity)
-                    .toList());
+            items.forEach(this::upsert);
         } catch (IOException e) {
             throw new IllegalStateException(
                     "대출상품 상세정보 Seed를 읽을 수 없습니다: " + SEED_PATH,
                     e);
         }
+    }
+
+    private void upsert(SeedItem item) {
+        repository.findById(item.productId())
+                .ifPresentOrElse(
+                        entity -> entity.update(
+                                item.details().productName(),
+                                item.details().loanTarget(),
+                                item.details().interestRate(),
+                                item.details().loanLimit(),
+                                item.details().loanPeriod(),
+                                item.cautionText(),
+                                item.officialUrl()),
+                        () -> entityManager.persist(toEntity(item))
+                );
     }
 
     private LoanProductTermsEntity toEntity(SeedItem item) {
@@ -58,50 +72,32 @@ public class LoanProductTermsSeedInitializer implements ApplicationRunner {
         LoanProductTermsEntity terms = LoanProductTermsEntity.builder()
                 .productId(item.productId())
                 .product(product)
+                .productName(item.details().productName())
+                .loanTarget(item.details().loanTarget())
+                .interestRate(item.details().interestRate())
+                .loanLimit(item.details().loanLimit())
+                .loanPeriod(item.details().loanPeriod())
                 .cautionText(item.cautionText())
                 .officialUrl(item.officialUrl())
-                .verifiedDate(item.verifiedDate())
                 .build();
-
-        item.details().stream()
-                .map(detail -> toDetail(item.productId(), detail))
-                .forEach(terms::addDetail);
 
         return terms;
     }
 
-    private LoanProductTermDetailEntity toDetail(
-            String productId,
-            DetailSeedItem item
-    ) {
-        return LoanProductTermDetailEntity.builder()
-                .id(productId + ":" + item.componentType().name())
-                .componentType(item.componentType())
-                .minimumInterestRate(item.minimumInterestRate())
-                .maximumInterestRate(item.maximumInterestRate())
-                .advertisedMaximumLoanAmount(
-                        item.advertisedMaximumLoanAmount())
-                .interestRateSummary(item.interestRateSummary())
-                .loanLimitSummary(item.loanLimitSummary())
-                .build();
-    }
-
     private record SeedItem(
             String productId,
-            List<DetailSeedItem> details,
+            DetailsSeedItem details,
             String cautionText,
-            String officialUrl,
-            LocalDate verifiedDate
+            String officialUrl
     ) {
     }
 
-    private record DetailSeedItem(
-            LoanComponentType componentType,
-            BigDecimal minimumInterestRate,
-            BigDecimal maximumInterestRate,
-            Long advertisedMaximumLoanAmount,
-            String interestRateSummary,
-            String loanLimitSummary
+    private record DetailsSeedItem(
+            String productName,
+            String loanTarget,
+            String interestRate,
+            String loanLimit,
+            String loanPeriod
     ) {
     }
 }

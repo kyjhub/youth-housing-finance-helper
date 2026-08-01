@@ -1,6 +1,7 @@
 package com.example.youth_housing_finance.domain.loan.eligibility;
 
 import com.example.youth_housing_finance.domain.loan.model.EligibilityRuleSet;
+import com.example.youth_housing_finance.domain.loan.model.HouseholdRole;
 import com.example.youth_housing_finance.domain.loan.model.LegalDongCode;
 import com.example.youth_housing_finance.domain.loan.model.LoanApplicantProfile;
 import com.example.youth_housing_finance.domain.loan.model.LoanApplicationScenario;
@@ -114,6 +115,28 @@ class JsonLoanEligibilityEvaluatorTest {
         assertThat(decision.status()).isEqualTo(EvaluationStatus.PASS);
     }
 
+    @Test
+    void newbornLoanIsRejectedWhenApplicantHasNoBornChild()
+            throws IOException {
+        LoanEligibilityDecision decision = evaluator.evaluate(
+                newbornApplicant(0, null),
+                newbornRuleSet(),
+                LocalDate.of(2026, 8, 1));
+
+        assertThat(decision.status()).isEqualTo(EvaluationStatus.FAIL);
+    }
+
+    @Test
+    void newbornLoanApplicantRulePassesWithRecentlyBornChild()
+            throws IOException {
+        LoanEligibilityDecision decision = evaluator.evaluate(
+                newbornApplicant(1, LocalDate.of(2025, 8, 1)),
+                newbornRuleSet(),
+                LocalDate.of(2026, 8, 1));
+
+        assertThat(decision.status()).isEqualTo(EvaluationStatus.PASS);
+    }
+
     private EligibilityRuleSet urbanAreaRuleSet()
             throws JsonProcessingException {
         JsonNode ruleDefinition = objectMapper.readTree("""
@@ -190,7 +213,7 @@ class JsonLoanEligibilityEvaluatorTest {
     ) {
         return new LoanApplicantProfile(
                 null,
-                null,
+                LocalDate.of(1990, 1, 1),
                 null,
                 null,
                 null,
@@ -210,6 +233,14 @@ class JsonLoanEligibilityEvaluatorTest {
     }
 
     private EligibilityRuleSet wooriJeonseRuleSet() throws IOException {
+        return ruleSet("WOORI_JEONSE_HF_GUARANTEE");
+    }
+
+    private EligibilityRuleSet newbornRuleSet() throws IOException {
+        return ruleSet("NHUF_NEWBORN_SPECIAL_BEOTIMOK");
+    }
+
+    private EligibilityRuleSet ruleSet(String productId) throws IOException {
         try (InputStream input = getClass().getClassLoader().getResourceAsStream(
                 "seed/loan-eligibility-rule-sets.json")) {
             if (input == null) {
@@ -217,8 +248,7 @@ class JsonLoanEligibilityEvaluatorTest {
             }
             JsonNode items = objectMapper.readTree(input);
             for (JsonNode item : items) {
-                if ("WOORI_JEONSE_HF_GUARANTEE".equals(
-                        item.path("productId").asText())) {
+                if (productId.equals(item.path("productId").asText())) {
                     return new EligibilityRuleSet(
                             item.path("id").asText(),
                             item.path("productId").asText(),
@@ -229,7 +259,32 @@ class JsonLoanEligibilityEvaluatorTest {
                 }
             }
         }
-        throw new IllegalStateException("우리전세론 규칙을 찾을 수 없습니다");
+        throw new IllegalStateException("대출 규칙을 찾을 수 없습니다: " + productId);
+    }
+
+    private LoanApplicantProfile newbornApplicant(
+            int childCount,
+            LocalDate youngestChildBirthDate
+    ) {
+        return new LoanApplicantProfile(
+                null,
+                LocalDate.of(1990, 1, 1),
+                null,
+                null,
+                HouseholdRole.HEAD,
+                true,
+                true,
+                new BigDecimal("50000000"),
+                false,
+                null,
+                null,
+                null,
+                new BigDecimal("10000000"),
+                childCount,
+                youngestChildBirthDate,
+                List.of(),
+                false,
+                Set.of());
     }
 
     private LoanApplicationScenario metropolitanScenario(BigDecimal deposit) {
@@ -239,12 +294,10 @@ class JsonLoanEligibilityEvaluatorTest {
                 null,
                 LoanHousingType.JEONSE,
                 null,
-                null,
                 new LegalDongCode("1168010100", "서울특별시 강남구 역삼동"),
                 null,
                 deposit,
                 null,
-                BigDecimal.ZERO,
                 BigDecimal.ZERO,
                 null,
                 null,
@@ -255,41 +308,39 @@ class JsonLoanEligibilityEvaluatorTest {
             UrbanAreaStatus urbanAreaStatus
     ) {
         return new LoanApplicationScenario(
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
+                null, // id
+                null, // applicantProfileId
+                null, // contractType
+                null, // housingType
+                null, // targetHouseType
+                null, // desiredRegion
                 urbanAreaStatus,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null);
+                null, // deposit
+                null, // depositIncreaseAmount
+                null, // monthlyRent
+                null, // exclusiveArea
+                null, // requestedLoanAmount
+                null  // createdAt
+        );
     }
 
     private LoanApplicationScenario scenarioWith(
             TargetHouseType targetHouseType
     ) {
         return new LoanApplicationScenario(
-                null,
-                null,
-                null,
-                null,
+                null, // id
+                null, // applicantProfileId
+                null, // contractType
+                null, // housingType
                 targetHouseType,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null);
+                null, // desiredRegion
+                null, // targetHouseUrbanAreaStatus
+                null, // deposit
+                null, // depositIncreaseAmount
+                null, // monthlyRent
+                null, // exclusiveArea
+                null, // requestedLoanAmount
+                null  // createdAt
+        );
     }
 }

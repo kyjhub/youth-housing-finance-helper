@@ -1,26 +1,122 @@
 [
   {
     "productId": "NHUF_YOUTH_GUARANTEED_MONTHLY_RENT",
-    "details": [
-      {
-        "componentType": "DEPOSIT",
-        "minimumInterestRate": 1.3,
-        "maximumInterestRate": 1.3,
-        "advertisedMaximumLoanAmount": 45000000,
-        "interestRateSummary": "보증금 대출금리는 연 1.3%입니다.",
-        "loanLimitSummary": "보증금 대출은 최대 4,500만원입니다. 신규계약은 전세금액의 70% 이내이며, 이때 전세금액은 임차보증금과 월세 24개월분의 합계입니다. 갱신계약은 보증금 증액금액 이내이면서 증액 후 임차보증금의 70% 이내입니다."
-      },
-      {
-        "componentType": "MONTHLY_RENT",
-        "minimumInterestRate": 0.0,
-        "maximumInterestRate": 1.0,
-        "advertisedMaximumLoanAmount": 12000000,
-        "interestRateSummary": "월세금은 월 20만원까지 연 0%, 월 20만원 초과분은 연 1.0%입니다.",
-        "loanLimitSummary": "월세금 대출은 최대 1,200만원이며, 24개월 기준 월 최대 50만원까지 가능합니다."
-      }
-    ],
-    "cautionText": "신규계약은 보증금 대출과 월세금 대출의 합계가 전세금액의 80% 이내여야 하며, 이때 전세금액은 임차보증금과 월세 24개월분의 합계입니다. 실제 한도는 주택도시보증공사의 전세금안심대출보증 규정에 따라 달라질 수 있습니다. 재직기간이 1년 미만이면 대출한도가 2천만원 이하로 제한될 수 있으며, 자산심사 부적격자는 가산금리가 부과될 수 있습니다.",
-    "officialUrl": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020701.jsp",
-    "verifiedDate": "2026-07-30"
+    "details": {
+      "productName": "청년전용 보증부월세대출",
+      "loanTarget": "부부합산 연소득 5천만원 이하, 순자산가액 3.45억원 이하 무주택 단독 세대주(예비세대주 포함)\n만 19세 이상 ~ 만 34세 이하 청년",
+      "interestRate": "(보증금) 연 1.3% (월세금) 연0% (20만원 한도),  1.0% (20만원 초과)",
+      "loanLimit": "(보증금) 최대 4,500만원 이내 (월세금) 최대 1,200만원 (24개월 기준: 월 50만원 이내)",
+      "loanPeriod": "25개월(최장 10년 5개월 이용가능)"
+    },
+    "cautionText": "각종 우대사항과 추가조건은 공식 사이트에서 직접 확인하시기 바랍니다.",
+    "officialUrl": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020701.jsp"
+  },
+  {
+    "productId": "NHUF_YOUTH_BEOTIMOK_JEONSE",
+    "details": {
+      "productName": "청년전용 버팀목전세자금",
+      "loanTarget": "부부합산 연소득 5천만원 이하, 순자산가액 3.45억원 이하 무주택 세대주(예비세대주 포함)\n만 19세 이상 ∼ 만 34세 이하의 세대주(예비 세대주 포함)",
+      "interestRate": "연 2.2%~3.3%",
+      "loanLimit": "최대 1.5억원 이내(임차보증금의 80% 이내)",
+      "loanPeriod": "2년 이내(최장 10년 이용 가능)"
+    },
+    "cautionText": "각종 우대사항과 추가조건은 공식 사이트에서 직접 확인하시기 바랍니다.",
+    "officialUrl": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020301.jsp"
+  },
+  {
+    "productId": "NHUF_NEWLYWED_JEONSE",
+    "details": {
+      "productName": "신혼부부전용 전세자금",
+      "loanTarget": "부부합산 연소득 7.5천만원 이하, 순자산가액 3.45억원 이하 무주택 세대주\n신혼부부(혼인기간 7년 이내 또는 3개월 이내 결혼예정자)",
+      "interestRate": "연 1.9% ∼ 연 3.3%",
+      "loanLimit": "수도권 2.5억원, 수도권 외 1.6억원 이내(임차보증금의 80% 이내)",
+      "loanPeriod": "2년 이내(최장 10년 이용 가능)"
+    },
+    "cautionText": "각종 우대사항과 추가조건은 공식 사이트에서 직접 확인하시기 바랍니다.",
+    "officialUrl": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020401.jsp"
+  },
+  {
+    "productId": "NHUF_NEWBORN_SPECIAL_BEOTIMOK",
+    "details": {
+      "productName": "신생아 특례 버팀목대출",
+      "loanTarget": "대출접수일 기준 2년 내 출산(’23.1.1. 이후 출생아부터 적용)한 무주택 세대주\n부부합산 연소득 1.3억원 이하(맞벌이의 경우 2억원 이하), 순자산가액 3.45억원 이하",
+      "interestRate": "연 1.3%~4.3%",
+      "loanLimit": "최대 2.4억원 이내(임차보증금의 80% 이내)",
+      "loanPeriod": "2년 이내(최장 12년 이용 가능)"
+    },
+    "cautionText": "각종 우대사항과 추가조건은 공식 사이트에서 직접 확인하시기 바랍니다.",
+    "officialUrl": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05021401.jsp"
+  },
+  {
+    "productId": "NHUF_BEOTIMOK_JEONSE",
+    "details": {
+      "productName": "버팀목전세자금",
+      "loanTarget": "부부합산 연소득 5천만원 이하, 순자산가액 3.45억원 이하 무주택 세대주",
+      "interestRate": "연 2.5%~3.5%",
+      "loanLimit": "수도권 1.2억원, 수도권 외 0.8억원 이내",
+      "loanPeriod": "2년 이내(최장 10년 이용 가능)"
+    },
+    "cautionText": "각종 우대사항과 추가조건은 공식 사이트에서 직접 확인하시기 바랍니다.",
+    "officialUrl": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020101.jsp"
+  },
+  {
+    "productId": "NHUF_HOUSING_STABILITY_MONTHLY_RENT_PREFERENTIAL",
+    "details": {
+      "productName": "주거안정월세대출(우대형)",
+      "loanTarget": "(우대형) 취업준비생, 희망키움통장 가입자, 근로장려금 수급자, 사회초년생, 자녀장려금 수급자, 주거급여수급자\n(일반형) 부부합산 연소득 5천만원 이하로, 우대형에 해당하지 않는 경우\n(공통) 부부합산 순자산가액 3.45억원 이하",
+      "interestRate": "(우대형) 연 1.3% (일반형) 연 1.8%",
+      "loanLimit": "최대 1,440만원(월 60만원 이내)",
+      "loanPeriod": "2년(최장 10년 이용 가능)"
+    },
+    "cautionText": "각종 우대사항과 추가조건은 공식 사이트에서 직접 확인하시기 바랍니다.",
+    "officialUrl": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020201.jsp"
+  },
+  {
+    "productId": "NHUF_HOUSING_STABILITY_MONTHLY_RENT_GENERAL",
+    "details": {
+      "productName": "주거안정월세대출(일반형)",
+      "loanTarget": "(우대형) 취업준비생, 희망키움통장 가입자, 근로장려금 수급자, 사회초년생, 자녀장려금 수급자, 주거급여수급자\n(일반형) 부부합산 연소득 5천만원 이하로, 우대형에 해당하지 않는 경우\n(공통) 부부합산 순자산가액 3.45억원 이하",
+      "interestRate": "(우대형) 연 1.3% (일반형) 연 1.8%",
+      "loanLimit": "최대 1,440만원(월 60만원 이내)",
+      "loanPeriod": "2년(최장 10년 이용 가능)"
+    },
+    "cautionText": "각종 우대사항과 추가조건은 공식 사이트에서 직접 확인하시기 바랍니다.",
+    "officialUrl": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020201.jsp"
+  },
+  {
+    "productId": "WOORI_JEONSE_HF_GUARANTEE",
+    "details": {
+      "productName": "우리전세론(주택금융보증)",
+      "loanTarget": "주택임대차계약을 체결한 개인 및 개인사업자 포함 (임차보증금액이 7억원을 초과하는 경우 대출 불가함)",
+      "interestRate": "고정금리(최저 5.3 ~ 최고 6), 변동금리(최저 3.76 ~ 최고 4.46)",
+      "loanLimit": "최대 4억4천4백만원(단, 임차보증금의 80% 이내)",
+      "loanPeriod": "주택 임차 기간 내에서 2년 이내(연장 가능)"
+    },
+    "cautionText": "각종 우대사항과 추가조건은 공식 사이트에서 직접 확인하시기 바랍니다.",
+    "officialUrl": "https://spot.wooribank.com/pot/Dream?withyou=POLON0055&cc=c010528:c010531;c012425:c012399&PLM_PDCD=P020000265&PRD_CD=P020000265&HOST_PRD_CD=2031139241479"
+  },
+  {
+    "productId": "WOORI_SMART_JEONSE_SGI",
+    "details": {
+      "productName": "우리스마트전세론(서울보증)",
+      "loanTarget": "재직기간 3개월 이상인 직장인",
+      "interestRate": "고정금리(최저 5.21 ~ 최고 6.01), 변동금리(최저 3.72 ~ 최고 4.52)",
+      "loanLimit": "최대 5억원",
+      "loanPeriod": "1년 이상 2년 이내"
+    },
+    "cautionText": "각종 우대사항과 추가조건은 공식 사이트에서 직접 확인하시기 바랍니다.",
+    "officialUrl": "https://spot.wooribank.com/pot/Dream?withyou=POLON0055&cc=c010528:c010531;c012425:c012399&PLM_PDCD=P020000265&PRD_CD=P020000265&HOST_PRD_CD=2031139241479"
+  },
+  {
+    "productId": "IBK_I_ONE_JEONSE_SGI",
+    "details": {
+      "productName": "i-ONE 전세대출(SGI)",
+      "loanTarget": "재직기간 3개월 이상인 직장인 또는 소득확인이 가능한 사업소득자",
+      "interestRate": "고정금리(최저 4.953 ~ 최고 6.367), 변동금리(최저 3.987 ~ 최고 5.401)",
+      "loanLimit": "5억원이하",
+      "loanPeriod": "3개월 ~ 3년 이내"
+    },
+    "cautionText": "각종 우대사항과 추가조건은 공식 사이트에서 직접 확인하시기 바랍니다.",
+    "officialUrl": "https://mybank.ibk.co.kr/uib/jsp/guest/ntr/ntr70/ntr7015/PNTR701500_i2.jsp?lncd=02&grcd=21&tmcd=202&pdcd=0113&wvcd=***********&i_trns_biz_kncd=i-ONE%20%EC%A7%81%EC%9E%A5%EC%9D%B8%EC%A0%84%EC%84%B8%EB%8C%80%EC%B6%9C"
   }
 ]
