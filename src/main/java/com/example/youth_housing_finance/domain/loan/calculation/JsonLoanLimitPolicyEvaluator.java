@@ -2,8 +2,6 @@ package com.example.youth_housing_finance.domain.loan.calculation;
 
 import com.example.youth_housing_finance.domain.loan.model.LoanApplicationScenario;
 import com.example.youth_housing_finance.domain.loan.model.LoanComponentType;
-import com.example.youth_housing_finance.domain.loan.model.LoanProductTermDetail;
-import com.example.youth_housing_finance.domain.loan.model.LoanProductTerms;
 import com.fasterxml.jackson.databind.JsonNode;
 import org.springframework.stereotype.Component;
 
@@ -23,16 +21,13 @@ public class JsonLoanLimitPolicyEvaluator {
 
     public LoanLimitEvaluation evaluate(
             LoanApplicationScenario scenario,
-            LoanProductTerms terms,
             JsonNode policy
     ) {
         Objects.requireNonNull(scenario, "대출 신청 시나리오는 null일 수 없습니다");
-        Objects.requireNonNull(terms, "대출상품 상세정보는 null일 수 없습니다");
         Objects.requireNonNull(policy, "대출한도 정책은 null일 수 없습니다");
 
         EvaluationContext context = new EvaluationContext(
                 scenario,
-                terms,
                 policy);
 
         Map<LoanComponentType, BigDecimal> componentLimits =
@@ -51,7 +46,6 @@ public class JsonLoanLimitPolicyEvaluator {
 
         BigDecimal totalLimit = won(evaluateRule(
                 totalRule,
-                null,
                 context));
 
         return new LoanLimitEvaluation(componentLimits, totalLimit);
@@ -95,30 +89,25 @@ public class JsonLoanLimitPolicyEvaluator {
 
             result.put(
                     componentType,
-                    won(evaluateRule(rule, componentType, context)));
+                    won(evaluateRule(rule, context)));
         }
 
         return Map.copyOf(result);
     }
 
-    private BigDecimal evaluateRule(
-            JsonNode rule,
-            LoanComponentType componentType,
-            EvaluationContext context
-    )
+    private BigDecimal evaluateRule(JsonNode rule, EvaluationContext context)
     {
         validateRequiredFields(rule.path("requiredFields"), context);
-        return evaluateExpression(rule, componentType, context);
+        return evaluateExpression(rule, context);
     }
 
     private BigDecimal evaluateExpression(
             JsonNode expression,
-            LoanComponentType componentType,
             EvaluationContext context
     )
     {
         if (expression.hasNonNull("operator")) {
-            return evaluateOperator(expression, componentType, context);
+            return evaluateOperator(expression, context);
         }
 
         String type = requiredText(expression, "type");
@@ -127,8 +116,9 @@ public class JsonLoanLimitPolicyEvaluator {
                     requiredText(expression, "field"),
                     context);
             case "MULTIPLY" -> multiply(expression, context);
-            case "COMPONENT_ADVERTISED_MAXIMUM" ->
-                    advertisedMaximum(componentType, context);
+            case "CONSTANT" -> constantValue(
+                    requiredText(expression, "name"),
+                    context);
             case "SUM_OF_COMPONENT_LIMITS" ->
                     sum(context.componentLimits.values());
             case "COMPONENT_LIMIT" -> componentLimit(
@@ -141,7 +131,7 @@ public class JsonLoanLimitPolicyEvaluator {
         };
     }
 
-    private BigDecimal evaluateOperator(JsonNode expression, LoanComponentType componentType, EvaluationContext context)
+    private BigDecimal evaluateOperator(JsonNode expression, EvaluationContext context)
     {
         String operator = requiredText(expression, "operator");
         JsonNode operands = expression.path("operands");
@@ -150,7 +140,7 @@ public class JsonLoanLimitPolicyEvaluator {
                     operator + " 연산에는 하나 이상의 피연산자가 필요합니다");
         }
 
-        List<BigDecimal> values = values(operands, componentType, context);
+        List<BigDecimal> values = values(operands, context);
         return switch (operator) {
             case "ADD", "SUM" -> sum(values);
             case "MIN" -> values.stream()
@@ -161,12 +151,11 @@ public class JsonLoanLimitPolicyEvaluator {
         };
     }
 
-    private List<BigDecimal> values(JsonNode operands, LoanComponentType componentType, EvaluationContext context)
+    private List<BigDecimal> values(JsonNode operands, EvaluationContext context)
     {
         return iterable(operands).stream()
                 .map(operand -> evaluateExpression(
                         operand,
-                        componentType,
                         context))
                 .toList();
     }
@@ -213,7 +202,6 @@ public class JsonLoanLimitPolicyEvaluator {
         if (!derivedDefinition.isMissingNode()) {
             BigDecimal value = evaluateExpression(
                     derivedDefinition,
-                    null,
                     context);
             context.derivedValues.put(field, value);
             return value;
@@ -258,24 +246,6 @@ public class JsonLoanLimitPolicyEvaluator {
                     "0 이상의 계산 상수가 필요합니다: " + name);
         }
         return value.decimalValue();
-    }
-
-    private BigDecimal advertisedMaximum(LoanComponentType componentType, EvaluationContext context)
-    {
-        if (componentType == null) {
-            throw new IllegalArgumentException(
-                    "공개 최대한도 계산에는 대출 구성요소가 필요합니다");
-        }
-
-        LoanProductTermDetail detail = context.terms.details().stream()
-                .filter(item -> item.componentType() == componentType)
-                .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException(
-                        componentType + " 상세정보가 필요합니다"));
-        Long amount = Objects.requireNonNull(
-                detail.advertisedMaximumLoanAmount(),
-                componentType + " 공개 최대한도가 필요합니다");
-        return BigDecimal.valueOf(amount);
     }
 
     private BigDecimal componentLimit(String componentTypeValue, EvaluationContext context)
@@ -419,17 +389,15 @@ public class JsonLoanLimitPolicyEvaluator {
     private static final class EvaluationContext
     {
         private final LoanApplicationScenario scenario;
-        private final LoanProductTerms terms;
         private final JsonNode policy;
         private final Map<String, BigDecimal> derivedValues =
                 new HashMap<>();
         private final Map<LoanComponentType, BigDecimal> componentLimits =
                 new EnumMap<>(LoanComponentType.class);
 
-        private EvaluationContext(LoanApplicationScenario scenario, LoanProductTerms terms, JsonNode policy)
+        private EvaluationContext(LoanApplicationScenario scenario, JsonNode policy)
         {
             this.scenario = scenario;
-            this.terms = terms;
             this.policy = policy;
         }
     }

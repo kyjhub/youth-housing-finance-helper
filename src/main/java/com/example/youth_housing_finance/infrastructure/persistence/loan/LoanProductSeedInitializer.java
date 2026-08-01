@@ -4,6 +4,7 @@ import com.example.youth_housing_finance.domain.loan.model.LoanProductSource;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.core.annotation.Order;
@@ -24,6 +25,7 @@ public class LoanProductSeedInitializer
     private static final String SEED_PATH =
             "seed/loan-products.json";
 
+    @Qualifier("externalDataObjectMapper")
     private final ObjectMapper objectMapper;
     private final LoanProductJpaRepository repository;
 

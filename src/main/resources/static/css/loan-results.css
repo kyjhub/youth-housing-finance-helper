@@ -1,0 +1,268 @@
+.result-hero { margin-bottom: 28px; }
+.muted-step { color: #98a2b3; }
+
+.results-shell,
+.result-actions {
+    width: min(100%, 900px);
+    margin-inline: auto;
+}
+
+.results-shell { display: grid; gap: 18px; }
+
+.result-state {
+    min-height: 190px;
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: 12px;
+    padding: 34px;
+    text-align: center;
+    color: var(--muted);
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    box-shadow: var(--shadow);
+}
+
+.result-state[hidden],
+#result-content[hidden],
+#result-empty[hidden] { display: none; }
+
+.result-state strong { color: var(--navy); font-size: 18px; }
+.result-state p { max-width: 560px; margin: 0; line-height: 1.6; }
+.error-state { color: #9b1c31; background: #fff8f9; border-color: #ffc9d2; }
+
+.spinner {
+    width: 34px;
+    height: 34px;
+    border: 4px solid #dfe6ff;
+    border-top-color: var(--blue);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.target-summary,
+.result-summary,
+.housing-cost-calculator {
+    margin-bottom: 18px;
+    padding: 20px 22px;
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+}
+
+.housing-cost-calculator { margin-bottom: 18px; }
+.calculator-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px;
+}
+.calculator-heading h2 { margin: 5px 0 0; color: var(--navy); font-size: 20px; }
+.calculator-heading > div > p:last-child { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
+.base-rent-box {
+    min-width: 150px;
+    padding: 13px 15px;
+    text-align: right;
+    background: var(--blue-soft);
+    border-radius: 13px;
+}
+.base-rent-box span { display: block; color: var(--muted); font-size: 11px; font-weight: 800; }
+.base-rent-box strong { display: block; margin-top: 5px; color: var(--blue); font-size: 18px; }
+.calculator-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 20px;
+}
+.optional { margin-left: 5px; color: var(--muted); font-size: 11px; font-weight: 700; }
+.calculator-notice {
+    margin: 14px 0 0;
+    padding: 10px 12px;
+    color: #475467;
+    background: #f8fafc;
+    border-radius: 10px;
+    font-size: 12px;
+}
+
+.target-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.target-chip {
+    padding: 7px 10px;
+    color: #344054;
+    background: #f2f4f7;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.result-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+}
+
+.result-summary p { margin: 0; }
+.result-summary > div > p:last-child { margin-top: 5px; color: var(--navy); font-size: 20px; }
+.result-summary strong { color: var(--blue); font-size: 30px; }
+.summary-label { color: var(--muted); font-size: 12px; font-weight: 800; letter-spacing: 0.04em; }
+.summary-notice { max-width: 450px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+
+.result-list { display: grid; gap: 16px; }
+
+.product-card {
+    overflow: hidden;
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    box-shadow: 0 10px 34px rgba(20, 33, 61, 0.07);
+}
+
+.product-main { padding: 26px; }
+.product-topline,
+.product-heading,
+.category-row,
+.institution-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.product-topline { justify-content: space-between; margin-bottom: 15px; }
+.source-label { color: var(--muted); font-size: 12px; font-weight: 800; }
+
+.status-badge,
+.category-badge {
+    padding: 6px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.status-pass { color: #08735f; background: #e9fbf6; }
+.status-unknown { color: #8b5a00; background: #fff4d6; }
+.category-pass { color: #08735f; background: #edf9f5; }
+.category-unknown { color: #8b5a00; background: #fff7e4; }
+
+.product-heading { justify-content: space-between; align-items: flex-start; }
+.product-heading h2 { margin: 0; color: var(--navy); font-size: 22px; letter-spacing: -0.025em; }
+.provider { margin: 7px 0 0; color: var(--muted); font-size: 13px; }
+.category-row { margin-top: 15px; }
+
+.term-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 22px;
+}
+
+.term-item {
+    min-width: 0;
+    padding: 14px;
+    background: #f8faff;
+    border-radius: 13px;
+}
+
+.term-item span { display: block; margin-bottom: 7px; color: var(--muted); font-size: 11px; font-weight: 800; }
+.term-item strong { display: block; color: var(--navy); font-size: 13px; line-height: 1.55; white-space: pre-line; }
+
+.unknown-fields {
+    margin: 18px 0 0;
+    padding: 12px 14px;
+    color: #6d4a00;
+    background: #fff9e9;
+    border-radius: 12px;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.institution-row { margin-top: 18px; color: var(--muted); font-size: 12px; }
+.institution-row strong { color: #475467; }
+
+.calculation-panel {
+    margin-top: 20px;
+    padding: 18px;
+    background: linear-gradient(145deg, #f6f9ff, #f8fffd);
+    border: 1px solid #dfe6ff;
+    border-radius: 16px;
+}
+.calculation-panel > h3 { margin: 0 0 14px; color: var(--navy); font-size: 15px; }
+.calculation-unavailable {
+    margin: 0;
+    color: #8b5a00;
+    font-size: 13px;
+    line-height: 1.6;
+}
+.estimate-summary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+.estimate-metric { padding: 13px; background: white; border-radius: 12px; }
+.estimate-metric span { display: block; color: var(--muted); font-size: 11px; font-weight: 800; }
+.estimate-metric strong { display: block; margin-top: 6px; color: var(--navy); font-size: 15px; }
+.interest-option-list { display: grid; gap: 9px; margin-top: 12px; }
+.interest-option { padding: 14px; background: white; border: 1px solid #e7ebf3; border-radius: 12px; }
+.interest-option-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.interest-option-heading strong { color: var(--navy); font-size: 13px; }
+.interest-option-heading span { color: var(--muted); text-align: right; font-size: 11px; }
+.monthly-interest { margin: 11px 0 0; color: #475467; font-size: 12px; }
+.housing-total { margin: 5px 0 0; color: var(--blue); font-size: 16px; font-weight: 900; }
+.unavailable-interest { display: grid; gap: 6px; }
+.unavailable-interest > strong { color: var(--navy); font-size: 13px; }
+.unavailable-interest > span { color: var(--muted); font-size: 11px; }
+.unavailable-interest > p { margin: 0; color: #667085; font-size: 12px; line-height: 1.55; }
+.estimate-review { margin-top: 12px; padding: 12px 14px; color: #6d4a00; background: #fff9e9; border-radius: 11px; }
+.estimate-review strong { font-size: 12px; }
+.estimate-review ul { margin: 7px 0 0; padding-left: 18px; font-size: 11px; line-height: 1.6; }
+
+.product-details { border-top: 1px solid var(--line); }
+.product-details summary {
+    padding: 16px 26px;
+    color: var(--blue);
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.detail-body { display: grid; gap: 16px; padding: 0 26px 24px; }
+.detail-section h3 { margin: 0 0 7px; color: var(--navy); font-size: 13px; }
+.detail-section p { margin: 0; color: #475467; font-size: 13px; line-height: 1.7; white-space: pre-line; }
+.caution-box { padding: 14px; background: #fff8e9; border-radius: 12px; }
+.official-link { width: fit-content; color: var(--blue); font-size: 13px; font-weight: 800; }
+
+.result-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.result-actions .button {
+    display: grid;
+    place-items: center;
+    text-align: center;
+    text-decoration: none;
+}
+
+.button.outlined { border: 1px solid #d0d5dd; }
+
+@media (max-width: 680px) {
+    .result-summary { align-items: flex-start; flex-direction: column; gap: 12px; }
+    .term-grid, .result-actions, .calculator-fields, .estimate-summary { grid-template-columns: 1fr; }
+    .calculator-heading { flex-direction: column; }
+    .base-rent-box { width: 100%; text-align: left; }
+    .interest-option-heading { align-items: flex-start; flex-direction: column; }
+    .interest-option-heading span { text-align: left; }
+    .product-main { padding: 21px 18px; }
+    .product-details summary { padding-inline: 18px; }
+    .detail-body { padding-inline: 18px; }
+}

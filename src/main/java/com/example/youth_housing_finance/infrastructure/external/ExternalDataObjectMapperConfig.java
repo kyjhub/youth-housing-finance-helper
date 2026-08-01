@@ -5,15 +5,23 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Primary;
+import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
 
 /**
- * Spring Boot 4.1의 기본 JSON 스택은 Jackson 3(tools.jackson)이지만, XML 파싱이 필요한
- * 외부 데이터소스 어댑터(예: 온통청년 XML API)가 쓰는 jackson-dataformat-xml은 Jackson 2
- * (com.fasterxml.jackson) 계열이라 타입이 다르다. 웹 계층 JSON 직렬화와는 별개로,
- * 외부 데이터 파싱 전용 ObjectMapper를 이 설정에서만 명시적으로 제공한다.
+ * jackson-dataformat-xml(XML 파싱용)은 Jackson 2 계열이라 XmlMapper가 ObjectMapper의
+ * 하위 타입이 된다. 외부 데이터 파싱 전용 매퍼를 별도 빈으로 노출하면서도, 컨트롤러가 쓰는
+ * 웹 JSON 직렬화가 Boot 기본 커스터마이징(JavaTimeModule 등)을 그대로 받도록 primary
+ * ObjectMapper를 Jackson2ObjectMapperBuilder로 명시적으로 재현해 분리한다.
  */
 @Configuration
 public class ExternalDataObjectMapperConfig {
+
+    @Bean
+    @Primary
+    public ObjectMapper objectMapper(Jackson2ObjectMapperBuilder builder) {
+        return builder.build();
+    }
 
     @Bean
     public ObjectMapper externalDataObjectMapper() {

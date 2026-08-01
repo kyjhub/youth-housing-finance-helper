@@ -114,6 +114,24 @@ class SingleAmountLoanEstimateCalculatorTest {
     }
 
     @Test
+    void beotimokSingleApplicantUsesGeneralHouseholdPolicyWithoutMarriageDuration()
+            throws IOException {
+        LoanInterestEstimate result = calculate(
+                "NHUF_BEOTIMOK_JEONSE",
+                singleApplicant("2000-01-01", "30000000"),
+                scenario(LoanContractType.NEW, "100000000", null, null,
+                        "80000000", "1100000000"));
+
+        assertThat(result.estimatedUpperLoanLimit())
+                .isEqualByComparingTo("70000000");
+        assertThat(result.estimatedLoanAmount())
+                .isEqualByComparingTo("70000000");
+        assertThat(result.rateOptions()).singleElement().satisfies(rate ->
+                assertThat(rate.minimumInterestRate())
+                        .isEqualByComparingTo("2.8"));
+    }
+
+    @Test
     void finlifeRateOptionsCalculateInterestOnlyForBulletRepayment() throws IOException {
         LoanInterestEstimate result = calculate(
                 "WOORI_JEONSE_HF_GUARANTEE",
@@ -170,7 +188,6 @@ class SingleAmountLoanEstimateCalculatorTest {
         return calculator.calculate(new LoanCalculationContext(
                 applicant,
                 scenario,
-                null,
                 policy(productId),
                 LocalDate.of(2026, 7, 31)));
     }
@@ -222,6 +239,31 @@ class SingleAmountLoanEstimateCalculatorTest {
                 Set.of());
     }
 
+    private LoanApplicantProfile singleApplicant(
+            String birthDate,
+            String income
+    ) {
+        return new LoanApplicantProfile(
+                null,
+                LocalDate.parse(birthDate),
+                ApplicantMarriageStatus.SINGLE,
+                null,
+                HouseholdRole.HEAD,
+                true,
+                true,
+                new BigDecimal(income),
+                null,
+                ApplicantEmploymentStatus.EMPLOYED,
+                24,
+                new BigDecimal("100000000"),
+                new BigDecimal("50000000"),
+                0,
+                null,
+                List.of(),
+                false,
+                Set.of());
+    }
+
     private LoanApplicationScenario scenario(
             LoanContractType contractType,
             String deposit,
@@ -236,13 +278,11 @@ class SingleAmountLoanEstimateCalculatorTest {
                 contractType,
                 monthlyRent == null ? LoanHousingType.JEONSE : LoanHousingType.WOLSE,
                 null,
-                null,
                 new LegalDongCode(regionCode, "테스트 지역"),
                 null,
                 new BigDecimal(deposit),
                 increase == null ? null : new BigDecimal(increase),
                 monthlyRent == null ? null : new BigDecimal(monthlyRent),
-                null,
                 null,
                 requested == null ? null : new BigDecimal(requested),
                 null);

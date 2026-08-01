@@ -47,14 +47,11 @@ public class LoanApplicationScenarioEntity {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
-    private LoanHousingType housingType;
+    private LoanHousingType housingType;        // 전세, 월세
 
     @Enumerated(EnumType.STRING)
     @Column(length = 20)
-    private TargetHouseType targetHouseType;
-
-    @Column
-    private Long referenceTransactionId;
+    private TargetHouseType targetHouseType;      // 주택 종류 ex)아파트
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "desired_region_code", nullable = false)
@@ -62,7 +59,7 @@ public class LoanApplicationScenarioEntity {
 
     @Enumerated(EnumType.STRING)
     @Column(length = 20)
-    private UrbanAreaStatus targetHouseUrbanAreaStatus;
+    private UrbanAreaStatus targetHouseUrbanAreaStatus;     // 대상주택 소재지가 도시지역인지 = 모름 선택 가능
 
     @Column(nullable = false, precision = 19, scale = 2)
     private BigDecimal deposit;
@@ -72,9 +69,6 @@ public class LoanApplicationScenarioEntity {
 
     @Column(nullable = false, precision = 19, scale = 2)
     private BigDecimal monthlyRent;
-
-    @Column(nullable = false, precision = 19, scale = 2)
-    private BigDecimal maintenanceFee;
 
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal exclusiveArea;

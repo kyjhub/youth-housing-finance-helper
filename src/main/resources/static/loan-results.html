@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="신청자와 대상주택 조건을 함께 평가한 주거 대출상품 추천 결과">
+    <title>대출상품 추천 결과 | 청년 주거 금융 도우미</title>
+    <link rel="stylesheet" href="/css/applicant.css">
+    <link rel="stylesheet" href="/css/loan-results.css">
+</head>
+<body data-result-mode="FULL">
+<header class="site-header">
+    <a class="brand" href="/" aria-label="청년 주거 금융 도우미 홈">
+        <span class="brand-mark" aria-hidden="true">Y</span>
+        <span>청년 주거 금융 도우미</span>
+    </a>
+    <span class="prototype-badge">검증용 프로토타입</span>
+</header>
+
+<main>
+    <section class="hero result-hero" aria-labelledby="page-title">
+        <p class="eyebrow">STEP 3 · 추천 결과</p>
+        <h1 id="page-title">신청자와 대상주택 조건을<br>함께 평가한 결과입니다.</h1>
+        <p class="hero-description">
+            입력한 임차 방식과 주택 조건에 맞지 않는 상품은 제외했습니다.
+            최종 승인 여부와 실제 한도·금리는 취급기관 심사에서 결정됩니다.
+        </p>
+        <div class="step-indicator" aria-label="추천 진행 단계">
+            <div class="step completed"><span>✓</span><strong>신청자 정보</strong></div>
+            <div class="step-line completed" aria-hidden="true"></div>
+            <div class="step completed"><span>✓</span><strong>대상주택</strong></div>
+            <div class="step-line completed" aria-hidden="true"></div>
+            <div class="step active"><span>3</span><strong>추천 결과</strong></div>
+        </div>
+    </section>
+
+    <section class="results-shell" aria-live="polite">
+        <div id="result-loading" class="result-state">
+            <span class="spinner" aria-hidden="true"></span>
+            <strong>신청자와 대상주택 조건을 평가하고 있습니다.</strong>
+        </div>
+        <div id="result-error" class="result-state error-state" hidden>
+            <strong>추천 결과를 불러오지 못했습니다.</strong>
+            <p id="result-error-message"></p>
+            <button id="retry-results" class="button primary" type="button">다시 시도</button>
+        </div>
+        <div id="result-content" hidden>
+            <div class="target-summary" id="target-summary"></div>
+            <section class="housing-cost-calculator" aria-labelledby="housing-cost-title">
+                <div class="calculator-heading">
+                    <div>
+                        <p class="summary-label">공통 월 주거비 계산기</p>
+                        <h2 id="housing-cost-title">관리비와 공과금을 더해 비교해 보세요.</h2>
+                        <p>월세는 대상주택 입력값을 사용하고, 상품별 예상 월 이자는 서버에서 계산합니다.</p>
+                    </div>
+                    <div class="base-rent-box">
+                        <span>입력한 월세</span>
+                        <strong id="calculator-monthly-rent">0원</strong>
+                    </div>
+                </div>
+                <div class="calculator-fields">
+                    <div class="field">
+                        <label for="calculator-maintenance-fee">월 관리비 <span class="optional">선택</span></label>
+                        <div class="input-with-unit">
+                            <input id="calculator-maintenance-fee" class="money-input" type="number"
+                                   min="0" step="1" inputmode="numeric" placeholder="예: 80000">
+                            <span>원</span>
+                        </div>
+                        <small class="money-preview"></small>
+                    </div>
+                    <div class="field">
+                        <label for="calculator-utilities">월평균 공과금 <span class="optional">선택</span></label>
+                        <div class="input-with-unit">
+                            <input id="calculator-utilities" class="money-input" type="number"
+                                   min="0" step="1" inputmode="numeric" placeholder="예: 100000">
+                            <span>원</span>
+                        </div>
+                        <small class="money-preview"></small>
+                    </div>
+                </div>
+                <p id="housing-cost-notice" class="calculator-notice">
+                    입력하지 않은 관리비·공과금은 합계에서 제외됩니다.
+                </p>
+            </section>
+            <div class="result-summary">
+                <div>
+                    <p class="summary-label">신청자·대상주택 조건상 후보</p>
+                    <p><strong id="result-count">0</strong>개 상품을 찾았습니다.</p>
+                </div>
+                <p class="summary-notice">`추가 확인 필요`는 일부 정보를 모르거나 자동 판정 범위 밖의 심사가 남았다는 뜻입니다.</p>
+            </div>
+            <div id="result-list" class="result-list"></div>
+            <div id="result-empty" class="result-state" hidden>
+                <strong>입력한 신청자·대상주택 조건에 맞는 상품 후보가 없습니다.</strong>
+                <p>입력 내용을 수정하거나 공식 금융기관 상담을 이용해 주세요.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="result-actions">
+        <a class="button secondary outlined" href="/target-house.html">← 대상주택 정보 수정</a>
+        <a class="button primary" href="/applicant-results.html">신청자 조건만 다시 보기</a>
+    </section>
+</main>
+
+<script src="/js/loan-results.js?v=20260801-3" defer></script>
+</body>
+</html>

@@ -1,12 +1,9 @@
 package com.example.youth_housing_finance.infrastructure.persistence.loan;
 
-import com.example.youth_housing_finance.domain.loan.model.LoanComponentType;
 import com.example.youth_housing_finance.domain.loan.model.LoanProductSource;
 import com.example.youth_housing_finance.domain.loan.model.LoanProductTerms;
 import org.junit.jupiter.api.Test;
 
-import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -24,36 +21,23 @@ class LoanProductTermsMapperTest {
                 .build();
         LoanProductTermsEntity terms = LoanProductTermsEntity.builder()
                 .product(product)
+                .productName("테스트 상품")
+                .loanTarget("테스트 대상")
+                .interestRate("테스트 금리")
+                .loanLimit("테스트 한도")
+                .loanPeriod("테스트 기간")
                 .cautionText("주의사항")
                 .officialUrl("https://example.com")
-                .verifiedDate(LocalDate.of(2026, 7, 30))
                 .build();
-        terms.addDetail(LoanProductTermDetailEntity.builder()
-                .id("TEST_PRODUCT:DEPOSIT")
-                .componentType(LoanComponentType.DEPOSIT)
-                .minimumInterestRate(new BigDecimal("1.3000"))
-                .maximumInterestRate(new BigDecimal("1.3000"))
-                .advertisedMaximumLoanAmount(45_000_000L)
-                .interestRateSummary("보증금 금리")
-                .loanLimitSummary("보증금 한도")
-                .build());
-
         LoanProductTerms result = LoanProductTermsMapper.toDomain(terms);
 
         assertThat(result.productId()).isEqualTo("TEST_PRODUCT");
-        assertThat(result.details()).singleElement().satisfies(detail -> {
-            assertThat(detail.componentType())
-                    .isEqualTo(LoanComponentType.DEPOSIT);
-            assertThat(detail.minimumInterestRate())
-                    .isEqualByComparingTo("1.3000");
-            assertThat(detail.maximumInterestRate())
-                    .isEqualByComparingTo("1.3000");
-            assertThat(detail.advertisedMaximumLoanAmount())
-                    .isEqualTo(45_000_000L);
-        });
+        assertThat(result.details().productName()).isEqualTo("테스트 상품");
+        assertThat(result.details().loanTarget()).isEqualTo("테스트 대상");
+        assertThat(result.details().interestRate()).isEqualTo("테스트 금리");
+        assertThat(result.details().loanLimit()).isEqualTo("테스트 한도");
+        assertThat(result.details().loanPeriod()).isEqualTo("테스트 기간");
         assertThat(result.cautionText()).isEqualTo("주의사항");
         assertThat(result.officialUrl()).isEqualTo("https://example.com");
-        assertThat(result.verifiedDate())
-                .isEqualTo(LocalDate.of(2026, 7, 30));
     }
 }

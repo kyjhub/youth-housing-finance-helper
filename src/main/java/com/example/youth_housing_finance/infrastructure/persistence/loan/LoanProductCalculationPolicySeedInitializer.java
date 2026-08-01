@@ -4,7 +4,9 @@ import com.example.youth_housing_finance.domain.loan.calculation.LoanCalculation
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.core.annotation.Order;
@@ -25,9 +27,11 @@ public class LoanProductCalculationPolicySeedInitializer
     private static final String SEED_PATH =
             "seed/loan-product-calculation-policies.json";
 
+    @Qualifier("externalDataObjectMapper")
     private final ObjectMapper objectMapper;
     private final LoanProductCalculationPolicyJpaRepository repository;
     private final LoanProductJpaRepository productRepository;
+    private final EntityManager entityManager;
 
     @Override
     @Transactional
@@ -39,15 +43,23 @@ public class LoanProductCalculationPolicySeedInitializer
                     new TypeReference<List<SeedItem>>() {
                     });
 
-            repository.saveAll(items.stream()
-                    .map(this::toEntity)
-                    .toList());
+            items.forEach(this::upsert);
         } catch (IOException e) {
             throw new IllegalStateException(
                     "대출상품 계산 정책 Seed를 읽을 수 없습니다: "
                             + SEED_PATH,
                     e);
         }
+    }
+
+    private void upsert(SeedItem item) {
+        repository.findById(item.productId())
+                .ifPresentOrElse(
+                        entity -> entity.update(
+                                item.calculationType(),
+                                item.parameters()),
+                        () -> entityManager.persist(toEntity(item))
+                );
     }
 
     private LoanProductCalculationPolicyEntity toEntity(SeedItem item) {

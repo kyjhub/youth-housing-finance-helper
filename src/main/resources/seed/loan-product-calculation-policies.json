@@ -6,7 +6,9 @@
       "loanLimitPolicy": {
         "constants": {
           "MONTHLY_RENT_CONVERSION_MONTHS": 24,
-          "MAXIMUM_MONTHLY_RENT_LOAN_AMOUNT_PER_MONTH": 500000
+          "MAXIMUM_MONTHLY_RENT_LOAN_AMOUNT_PER_MONTH": 500000,
+          "MAXIMUM_DEPOSIT_LOAN_AMOUNT": 45000000,
+          "MAXIMUM_MONTHLY_RENT_LOAN_AMOUNT": 12000000
         },
         "derivedValues": {
           "JEONSE_AMOUNT": {
@@ -46,7 +48,8 @@
                 ],
                 "operands": [
                   {
-                    "type": "COMPONENT_ADVERTISED_MAXIMUM"
+                    "type": "CONSTANT",
+                    "name": "MAXIMUM_DEPOSIT_LOAN_AMOUNT"
                   },
                   {
                     "type": "MULTIPLY",
@@ -63,7 +66,8 @@
                 ],
                 "operands": [
                   {
-                    "type": "COMPONENT_ADVERTISED_MAXIMUM"
+                    "type": "CONSTANT",
+                    "name": "MAXIMUM_DEPOSIT_LOAN_AMOUNT"
                   },
                   {
                     "type": "FIELD",
@@ -86,7 +90,8 @@
               ],
               "operands": [
                 {
-                  "type": "COMPONENT_ADVERTISED_MAXIMUM"
+                  "type": "CONSTANT",
+                  "name": "MAXIMUM_MONTHLY_RENT_LOAN_AMOUNT"
                 },
                 {
                   "type": "MULTIPLY",
@@ -133,10 +138,20 @@
       },
       "interestRatePolicy": {
         "source": {
-          "type": "PRODUCT_TERMS"
+          "type": "INLINE"
         },
         "model": {
-          "type": "COMPONENT_RATE_RANGE"
+          "type": "COMPONENT_RATE_RANGE",
+          "components": {
+            "DEPOSIT": {
+              "minimumInterestRate": 1.3,
+              "maximumInterestRate": 1.3
+            },
+            "MONTHLY_RENT": {
+              "minimumInterestRate": 0.0,
+              "maximumInterestRate": 1.0
+            }
+          }
         }
       },
       "allocationPriorities": [

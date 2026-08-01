@@ -27,9 +27,8 @@ public class FinlifeRentLoanClient {
     private final RestClient restClient;
     private final String apiKey;
 
-    public FinlifeRentLoanClient(
-            RestClient.Builder restClientBuilder,
-            @Value("${app.finlife.api-key:}") String apiKey) {
+    public FinlifeRentLoanClient(RestClient.Builder restClientBuilder, @Value("${app.finlife.api-key:}") String apiKey)
+    {
         this.restClient = restClientBuilder.build();
         this.apiKey = apiKey;
     }

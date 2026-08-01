@@ -4,8 +4,6 @@ import com.example.youth_housing_finance.domain.loan.model.LoanApplicationScenar
 import com.example.youth_housing_finance.domain.loan.model.LoanComponentType;
 import com.example.youth_housing_finance.domain.loan.model.LoanContractType;
 import com.example.youth_housing_finance.domain.loan.model.LoanHousingType;
-import com.example.youth_housing_finance.domain.loan.model.LoanProductTermDetail;
-import com.example.youth_housing_finance.domain.loan.model.LoanProductTerms;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
@@ -14,7 +12,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -145,7 +142,6 @@ class CompositeLoanEstimateCalculatorTest {
         return calculator.calculate(new LoanCalculationContext(
                 null,
                 scenario,
-                terms(),
                 policy,
                 LocalDate.of(2026, 7, 31)));
     }
@@ -168,31 +164,6 @@ class CompositeLoanEstimateCalculatorTest {
                 .filter(component -> component.componentType() == componentType)
                 .findFirst()
                 .orElseThrow();
-    }
-
-    private LoanProductTerms terms() {
-        return new LoanProductTerms(
-                PRODUCT_ID,
-                List.of(
-                        new LoanProductTermDetail(
-                                LoanComponentType.DEPOSIT,
-                                new BigDecimal("1.3"),
-                                new BigDecimal("1.3"),
-                                45_000_000L,
-                                "보증금 금리",
-                                "보증금 한도"),
-                        new LoanProductTermDetail(
-                                LoanComponentType.MONTHLY_RENT,
-                                new BigDecimal("0.0"),
-                                new BigDecimal("1.0"),
-                                12_000_000L,
-                                "월세금 금리",
-                                "월세금 한도")
-                ),
-                "주의사항",
-                "https://example.com",
-                LocalDate.of(2026, 7, 31)
-        );
     }
 
     private LoanProductCalculationPolicy policy()
@@ -236,13 +207,11 @@ class CompositeLoanEstimateCalculatorTest {
                 null,
                 null,
                 null,
-                null,
                 new BigDecimal(deposit),
                 depositIncreaseAmount == null
                         ? null
                         : new BigDecimal(depositIncreaseAmount),
                 new BigDecimal(monthlyRent),
-                BigDecimal.ZERO,
                 null,
                 new BigDecimal(requestedLoanAmount),
                 null

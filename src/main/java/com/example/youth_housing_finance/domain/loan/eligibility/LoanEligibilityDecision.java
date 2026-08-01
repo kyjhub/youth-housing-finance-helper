@@ -4,7 +4,7 @@ import java.util.Map;
 
 public record LoanEligibilityDecision(
         String productId,
-        EvaluationScope scope,
+        EvaluationScope scope,      // 신청자 자격만 평가, 신청자/대상주택 모두 평가
         EvaluationStatus status,
         Map<String, EvaluationStatus> categoryResults,
         RuleEvaluationResult rootResult,

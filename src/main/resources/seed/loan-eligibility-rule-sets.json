@@ -446,6 +446,12 @@
             },
             {
               "type": "CONDITION",
+              "field": "CHILD_COUNT",
+              "operator": "GTE",
+              "expectedValue": 1
+            },
+            {
+              "type": "CONDITION",
               "field": "YOUNGEST_CHILD_BIRTH_DATE",
               "operator": "GTE",
               "expectedValue": "2023-01-01"
@@ -1084,56 +1090,67 @@
       "type": "ALL_OF",
       "children": [
         {
-          "type": "ANY_OF",
+          "type": "ALL_OF",
           "category": "APPLICANT",
           "children": [
             {
               "type": "CONDITION",
-              "category": "NO_HOME",
-              "field": "ALL_HOUSEHOLD_MEMBERS_HOMELESS",
-              "operator": "EQ",
-              "expectedValue": true
+              "field": "AGE",
+              "operator": "GTE",
+              "expectedValue": 19
             },
             {
-              "type": "ALL_OF",
-              "category": "ONE_HOME",
+              "type": "ANY_OF",
               "children": [
                 {
                   "type": "CONDITION",
-                  "field": "OWNED_HOME_COUNT",
+                  "category": "NO_HOME",
+                  "field": "ALL_HOUSEHOLD_MEMBERS_HOMELESS",
                   "operator": "EQ",
-                  "expectedValue": 1
+                  "expectedValue": true
                 },
                 {
-                  "type": "NOT",
+                  "type": "ALL_OF",
+                  "category": "ONE_HOME",
                   "children": [
                     {
-                      "type": "ALL_OF",
-                      "category": "RESTRICTED_ONE_HOME",
+                      "type": "CONDITION",
+                      "field": "OWNED_HOME_COUNT",
+                      "operator": "EQ",
+                      "expectedValue": 1
+                    },
+                    {
+                      "type": "NOT",
                       "children": [
                         {
-                          "type": "CONDITION",
-                          "field": "OWNED_HOME_TYPE",
-                          "operator": "EQ",
-                          "expectedValue": "APARTMENT"
-                        },
-                        {
-                          "type": "CONDITION",
-                          "field": "OWNED_HOME_IS_SPECULATIVE_OR_OVERHEATED_AREA",
-                          "operator": "EQ",
-                          "expectedValue": true
-                        },
-                        {
-                          "type": "CONDITION",
-                          "field": "OWNED_HOME_PRICE",
-                          "operator": "GT",
-                          "expectedValue": 300000000
-                        },
-                        {
-                          "type": "CONDITION",
-                          "field": "OWNED_HOME_PURCHASE_DATE",
-                          "operator": "GTE",
-                          "expectedValue": "2020-07-10"
+                          "type": "ALL_OF",
+                          "category": "RESTRICTED_ONE_HOME",
+                          "children": [
+                            {
+                              "type": "CONDITION",
+                              "field": "OWNED_HOME_TYPE",
+                              "operator": "EQ",
+                              "expectedValue": "APARTMENT"
+                            },
+                            {
+                              "type": "CONDITION",
+                              "field": "OWNED_HOME_IS_SPECULATIVE_OR_OVERHEATED_AREA",
+                              "operator": "EQ",
+                              "expectedValue": true
+                            },
+                            {
+                              "type": "CONDITION",
+                              "field": "OWNED_HOME_PRICE",
+                              "operator": "GT",
+                              "expectedValue": 300000000
+                            },
+                            {
+                              "type": "CONDITION",
+                              "field": "OWNED_HOME_PURCHASE_DATE",
+                              "operator": "GTE",
+                              "expectedValue": "2020-07-10"
+                            }
+                          ]
                         }
                       ]
                     }
@@ -1203,6 +1220,12 @@
           "type": "ALL_OF",
           "category": "APPLICANT",
           "children": [
+            {
+              "type": "CONDITION",
+              "field": "AGE",
+              "operator": "GTE",
+              "expectedValue": 19
+            },
             {
               "type": "CONDITION",
               "field": "EMPLOYMENT_STATUS",

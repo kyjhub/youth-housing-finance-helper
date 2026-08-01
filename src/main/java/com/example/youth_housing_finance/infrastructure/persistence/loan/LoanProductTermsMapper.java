@@ -1,6 +1,6 @@
 package com.example.youth_housing_finance.infrastructure.persistence.loan;
 
-import com.example.youth_housing_finance.domain.loan.model.LoanProductTermDetail;
+import com.example.youth_housing_finance.domain.loan.model.LoanProductDetails;
 import com.example.youth_housing_finance.domain.loan.model.LoanProductTerms;
 
 import java.util.Objects;
@@ -19,25 +19,14 @@ public final class LoanProductTermsMapper {
 
         return new LoanProductTerms(
                 entity.getProduct().getId(),
-                entity.getDetails().stream()
-                        .map(LoanProductTermsMapper::toDetail)
-                        .toList(),
+                new LoanProductDetails(
+                        entity.getProductName(),
+                        entity.getLoanTarget(),
+                        entity.getInterestRate(),
+                        entity.getLoanLimit(),
+                        entity.getLoanPeriod()),
                 entity.getCautionText(),
-                entity.getOfficialUrl(),
-                entity.getVerifiedDate()
-        );
-    }
-
-    private static LoanProductTermDetail toDetail(
-            LoanProductTermDetailEntity entity
-    ) {
-        return new LoanProductTermDetail(
-                entity.getComponentType(),
-                entity.getMinimumInterestRate(),
-                entity.getMaximumInterestRate(),
-                entity.getAdvertisedMaximumLoanAmount(),
-                entity.getInterestRateSummary(),
-                entity.getLoanLimitSummary()
+                entity.getOfficialUrl()
         );
     }
 }

@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="청년 주거 대출상품 추천을 위한 신청자 정보 입력 화면">
+    <title>청년 주거 금융 도우미</title>
+    <link rel="stylesheet" href="/css/applicant.css">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="/" aria-label="청년 주거 금융 도우미 홈">
+        <span class="brand-mark" aria-hidden="true">Y</span>
+        <span>청년 주거 금융 도우미</span>
+    </a>
+    <span class="prototype-badge">검증용 프로토타입</span>
+</header>
+
+<main>
+    <section class="hero" aria-labelledby="page-title">
+        <p class="eyebrow">STEP 1 · 신청자 정보</p>
+        <h1 id="page-title">나에게 맞는 주거 대출을<br>간편하게 확인해 보세요.</h1>
+        <p class="hero-description">
+            입력한 정보는 대출상품의 주요 자격 조건을 확인하는 데 사용됩니다.
+            실제 대출 가능 여부와 한도는 금융기관 심사 결과에 따라 달라질 수 있습니다.
+        </p>
+        <div class="step-indicator" aria-label="추천 진행 단계">
+            <div class="step active"><span>1</span><strong>신청자 정보</strong></div>
+            <div class="step-line" aria-hidden="true"></div>
+            <div class="step"><span>2</span><strong>대상주택</strong></div>
+            <div class="step-line" aria-hidden="true"></div>
+            <div class="step"><span>3</span><strong>추천 결과</strong></div>
+        </div>
+    </section>
+
+    <form id="applicant-form" class="form-shell" novalidate>
+        <div id="form-message" class="message" role="alert" hidden></div>
+
+        <section class="form-section" aria-labelledby="basic-title">
+            <div class="section-heading">
+                <span class="section-number">01</span>
+                <div>
+                    <h2 id="basic-title">기본 정보</h2>
+                    <p>생년월일과 혼인 상태를 입력해 주세요.</p>
+                </div>
+            </div>
+
+            <div class="field-grid">
+                <div class="field">
+                    <label for="birth-date">생년월일 <span class="required">필수</span></label>
+                    <input id="birth-date" name="birthDate" type="date" required>
+                </div>
+
+                <div class="field">
+                    <label for="marital-status">혼인 상태 <span class="required">필수</span></label>
+                    <select id="marital-status" name="maritalStatus" required>
+                        <option value="">선택해 주세요</option>
+                        <option value="SINGLE">미혼</option>
+                        <option value="MARRIED">기혼</option>
+                        <option value="ENGAGED">결혼 예정</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="married-fields" class="conditional-panel" hidden>
+                <div class="field-grid">
+                    <div class="field">
+                        <label for="marriage-duration">현재 혼인기간 <span class="required">필수</span></label>
+                        <div class="input-with-unit">
+                            <input id="marriage-duration" name="marriageDurationMonths" type="number"
+                                   min="0" max="1200" step="1" inputmode="numeric" data-required>
+                            <span>개월</span>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="married-dual-income">맞벌이 여부 <span class="required">필수</span></label>
+                        <select id="married-dual-income" name="marriedDualIncome" data-required>
+                            <option value="">선택해 주세요</option>
+                            <option value="true">맞벌이</option>
+                            <option value="false">외벌이</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div id="engaged-fields" class="conditional-panel" hidden>
+                <div class="field-grid">
+                    <div class="field">
+                        <label for="months-until-marriage">결혼 예정까지 남은 기간 <span class="required">필수</span></label>
+                        <div class="input-with-unit">
+                            <input id="months-until-marriage" name="monthsUntilMarriage" type="number"
+                                   min="0" max="3" step="1" inputmode="numeric" data-required>
+                            <span>개월</span>
+                        </div>
+                        <small>신혼부부 상품의 결혼 예정 기준인 3개월 이내만 입력할 수 있습니다.</small>
+                    </div>
+                    <div class="field">
+                        <label for="engaged-dual-income">맞벌이 예정 여부 <span class="required">필수</span></label>
+                        <select id="engaged-dual-income" name="engagedDualIncome" data-required>
+                            <option value="">선택해 주세요</option>
+                            <option value="true">맞벌이 예정</option>
+                            <option value="false">외벌이 예정</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="form-section" aria-labelledby="household-title">
+            <div class="section-heading">
+                <span class="section-number">02</span>
+                <div>
+                    <h2 id="household-title">가구·세대 정보</h2>
+                    <p>자녀와 주민등록상 세대 구성을 입력해 주세요.</p>
+                </div>
+            </div>
+
+            <div class="field-grid">
+                <div class="field">
+                    <label for="child-count">자녀 수 <span class="required">필수</span></label>
+                    <div class="input-with-unit">
+                        <input id="child-count" name="childCount" type="number" min="0" max="20"
+                               value="0" step="1" inputmode="numeric" required>
+                        <span>명</span>
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="household-role">현재 세대 구성 <span class="required">필수</span></label>
+                    <select id="household-role" name="householdRole" required>
+                        <option value="">선택해 주세요</option>
+                        <option value="HEAD">세대주</option>
+                        <option value="MEMBER">세대원</option>
+                        <option value="EXPECTED_HEAD">예비 세대주</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="youngest-child-fields" class="conditional-panel" hidden>
+                <div class="field field-half">
+                    <label for="youngest-child-birth-date">최연소 자녀 출생일 <span class="required">필수</span></label>
+                    <input id="youngest-child-birth-date" name="youngestChildBirthDate"
+                           type="date" data-required>
+                </div>
+            </div>
+
+            <div id="single-head-fields" class="conditional-panel" hidden>
+                <fieldset class="choice-field">
+                    <legend>단독세대주에 해당합니까? <span class="required">필수</span></legend>
+                    <p class="field-help">예비 세대주는 전입 후 구성할 세대를 기준으로 선택해 주세요.</p>
+                    <div class="segmented-control">
+                        <label><input type="radio" name="singleHouseholdHead" value="true" data-required> 예</label>
+                        <label><input type="radio" name="singleHouseholdHead" value="false" data-required> 아니요</label>
+                    </div>
+                </fieldset>
+            </div>
+
+            <div id="homeless-fields" class="conditional-panel" hidden>
+                <fieldset class="choice-field">
+                    <legend>본인을 포함한 세대원 전원이 무주택입니까? <span class="required">필수</span></legend>
+                    <div class="segmented-control">
+                        <label><input type="radio" name="allHouseholdMembersHomeless" value="true" data-required> 예</label>
+                        <label><input type="radio" name="allHouseholdMembersHomeless" value="false" data-required> 아니요</label>
+                    </div>
+                </fieldset>
+            </div>
+        </section>
+
+        <section class="form-section" aria-labelledby="income-title">
+            <div class="section-heading">
+                <span class="section-number">03</span>
+                <div>
+                    <h2 id="income-title">소득·재직·자산 정보</h2>
+                    <p>금액은 원 단위로 입력해 주세요.</p>
+                </div>
+            </div>
+
+            <div class="field-grid">
+                <div class="field">
+                    <label for="annual-income">연소득 <span class="required">필수</span></label>
+                    <div class="input-with-unit">
+                        <input id="annual-income" name="annualIncome" class="money-input" type="number"
+                               min="0" step="10000" inputmode="numeric" required>
+                        <span>원</span>
+                    </div>
+                    <small id="annual-income-preview" class="money-preview"></small>
+                    <small>미혼은 개인, 기혼·결혼 예정은 부부합산 기준입니다.</small>
+                </div>
+                <div class="field">
+                    <label for="employment-status">현재 고용 상태 <span class="required">필수</span></label>
+                    <select id="employment-status" name="employmentStatus" required>
+                        <option value="">선택해 주세요</option>
+                        <option value="UNEMPLOYED">무직</option>
+                        <option value="EMPLOYED">재직 중</option>
+                        <option value="FREELANCER">프리랜서</option>
+                        <option value="OTHER">기타</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="employment-duration-fields" class="conditional-panel" hidden>
+                <div class="field field-half">
+                    <label for="employment-duration">현재 직장 재직기간 <span class="required">필수</span></label>
+                    <div class="input-with-unit">
+                        <input id="employment-duration" name="employmentDurationMonths" type="number"
+                               min="0" max="1200" step="1" inputmode="numeric" data-required>
+                        <span>개월</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="field-grid">
+                <div class="field">
+                    <label for="total-asset">총자산 <span class="required">필수</span></label>
+                    <div class="input-with-unit">
+                        <input id="total-asset" name="totalAsset" class="money-input" type="number"
+                               min="0" step="10000" inputmode="numeric" required>
+                        <span>원</span>
+                    </div>
+                    <small id="total-asset-preview" class="money-preview"></small>
+                    <small>금융·부동산·차량·기타 자산의 합계입니다.</small>
+                </div>
+                <div class="field">
+                    <label for="net-asset">순자산 <span class="required">필수</span></label>
+                    <div class="input-with-unit">
+                        <input id="net-asset" name="netAsset" class="money-input" type="number"
+                               step="10000" inputmode="numeric" required>
+                        <span>원</span>
+                    </div>
+                    <small id="net-asset-preview" class="money-preview"></small>
+                    <small>총자산에서 대출 등 부채를 차감한 금액입니다.</small>
+                </div>
+            </div>
+        </section>
+
+        <section class="form-section" aria-labelledby="home-title">
+            <div class="section-heading">
+                <span class="section-number">04</span>
+                <div>
+                    <h2 id="home-title">보유주택 정보</h2>
+                    <p>미혼은 본인, 기혼·결혼 예정은 배우자 또는 예정 배우자를 포함해 입력해 주세요.</p>
+                </div>
+            </div>
+
+            <div class="field field-half">
+                <label for="home-count">보유주택 수 <span class="required">필수</span></label>
+                <div class="input-with-unit">
+                    <input id="home-count" name="homeOwnershipCount" type="number" min="0" max="10"
+                           value="0" step="1" inputmode="numeric" required>
+                    <span>채</span>
+                </div>
+            </div>
+
+            <div id="owned-home-list" class="repeat-list" aria-live="polite"></div>
+            <datalist id="lawd-code-options"></datalist>
+        </section>
+
+        <section class="form-section" aria-labelledby="loan-title">
+            <div class="section-heading">
+                <span class="section-number">05</span>
+                <div>
+                    <h2 id="loan-title">기존 대출 정보</h2>
+                    <p>현재 상환 중인 대출을 기준으로 입력해 주세요.</p>
+                </div>
+            </div>
+
+            <fieldset class="choice-field">
+                <legend>현재 상환 중인 대출이 있습니까? <span class="required">필수</span></legend>
+                <div class="segmented-control">
+                    <label><input type="radio" name="hasExistingLoan" value="true" required> 예</label>
+                    <label><input type="radio" name="hasExistingLoan" value="false" required> 아니요</label>
+                </div>
+            </fieldset>
+
+            <div id="existing-loan-fields" class="conditional-panel" hidden>
+                <fieldset class="choice-field">
+                    <legend>상환 중인 대출 형태 <span class="required">하나 이상</span></legend>
+                    <div class="checkbox-grid">
+                        <label><input type="checkbox" name="existingLoanTypes" value="HOUSING_FUND_LOAN"> 주택도시기금 대출</label>
+                        <label><input type="checkbox" name="existingLoanTypes" value="JEONSE_LOAN"> 전세자금대출</label>
+                        <label><input type="checkbox" name="existingLoanTypes" value="MORTGAGE_LOAN"> 주택담보대출</label>
+                        <label><input type="checkbox" name="existingLoanTypes" value="OTHER"> 기타 대출</label>
+                    </div>
+                </fieldset>
+            </div>
+        </section>
+
+        <section class="form-actions" aria-labelledby="next-step-title">
+            <div>
+                <h2 id="next-step-title">어떤 방식으로 추천받을까요?</h2>
+                <p>주택을 아직 정하지 않았다면 신청자 조건만으로 먼저 확인할 수 있습니다.</p>
+            </div>
+            <div class="action-buttons">
+                <button id="recommend-applicant-only" class="button secondary" type="button">
+                    사용자 정보로만 추천받기
+                </button>
+                <button id="continue-with-house" class="button primary" type="button">
+                    대상주택도 입력하기
+                    <span aria-hidden="true">→</span>
+                </button>
+            </div>
+            <p id="save-status" class="save-status" role="status" hidden></p>
+        </section>
+    </form>
+</main>
+
+<template id="owned-home-template">
+    <article class="owned-home-card">
+        <div class="repeat-heading">
+            <h3></h3>
+            <span>보유주택별 정보</span>
+        </div>
+        <div class="field-grid">
+            <div class="field">
+                <label>주택 유형 <span class="required">필수</span></label>
+                <select data-owned-home-field="homeType" required>
+                    <option value="">선택해 주세요</option>
+                    <option value="APARTMENT">아파트</option>
+                    <option value="OTHER">기타</option>
+                </select>
+            </div>
+            <div class="field">
+                <label>주택 가격 <span class="required">필수</span></label>
+                <div class="input-with-unit">
+                    <input class="money-input" data-owned-home-field="price" type="number"
+                           min="0" step="10000" inputmode="numeric" required>
+                    <span>원</span>
+                </div>
+                <small class="money-preview"></small>
+            </div>
+            <div class="field">
+                <label>구매일 <span class="required">필수</span></label>
+                <input data-owned-home-field="purchaseDate" type="date" required>
+            </div>
+            <div class="field">
+                <label>소재지 행정구역 <span class="required">필수</span></label>
+                <input data-owned-home-field="lawdCode" type="text" inputmode="numeric"
+                       pattern="[0-9]{5}" maxlength="5" list="lawd-code-options"
+                       placeholder="지역명 또는 5자리 코드" required>
+                <small>예: 서울특별시 관악구 또는 11620</small>
+            </div>
+        </div>
+    </article>
+</template>
+
+<script src="/js/applicant.js" defer></script>
+</body>
+</html>

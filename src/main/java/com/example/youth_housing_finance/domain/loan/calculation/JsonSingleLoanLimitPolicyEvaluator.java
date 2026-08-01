@@ -223,15 +223,20 @@ public class JsonSingleLoanLimitPolicyEvaluator {
             if (!conditions.isArray() || conditions.isEmpty()) {
                 throw new IllegalArgumentException(operator + " 조건에는 하위 조건이 필요합니다");
             }
-            boolean result = "ALL_OF".equals(operator);
+            if ("ALL_OF".equals(operator)) {
+                for (JsonNode child : conditions) {
+                    if (!evaluateCondition(child, context)) {
+                        return false;
+                    }
+                }
+                return true;
+            }
             for (JsonNode child : conditions) {
-                if ("ALL_OF".equals(operator)) {
-                    result &= evaluateCondition(child, context);
-                } else {
-                    result |= evaluateCondition(child, context);
+                if (evaluateCondition(child, context)) {
+                    return true;
                 }
             }
-            return result;
+            return false;
         }
 
         Object actual = field(requiredText(condition, "field"), context);
