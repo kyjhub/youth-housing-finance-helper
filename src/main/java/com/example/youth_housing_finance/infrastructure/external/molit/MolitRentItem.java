@@ -5,4 +5,8 @@ public interface MolitRentItem {
     String deposit();
 
     String monthlyRent();
+
+    String dealYear();
+
+    String dealMonth();
 }

@@ -1,7 +1,7 @@
 package com.example.youth_housing_finance.infrastructure.external.molit.detachedhouse;
 
 import com.example.youth_housing_finance.domain.model.BuildingType;
-import com.example.youth_housing_finance.domain.model.MarketPriceReference;
+import com.example.youth_housing_finance.domain.model.MolitTransactionSnapshot;
 import com.example.youth_housing_finance.domain.port.MarketPriceProvider;
 import com.example.youth_housing_finance.infrastructure.external.molit.LawdCode;
 import com.example.youth_housing_finance.infrastructure.external.molit.MolitRentAggregator;
@@ -36,7 +36,7 @@ public class MolitDetachedHouseRentAdapter implements MarketPriceProvider {
     }
 
     @Override
-    public List<MarketPriceReference> fetchAll() {
+    public List<MolitTransactionSnapshot> fetchAll() {
         YearMonth referenceMonth = YearMonth.now(KOREA_ZONE);
         Map<LawdCode, List<MolitDetachedHouseRentItem>> itemsByLawdCode = new EnumMap<>(LawdCode.class);
 
@@ -48,7 +48,9 @@ public class MolitDetachedHouseRentAdapter implements MarketPriceProvider {
             itemsByLawdCode.put(lawdCode, items);
         }
 
-        return aggregator.aggregate(itemsByLawdCode, referenceMonth, BuildingType.DETACHED_HOUSE);
+        // 단독·다가구는 전용면적(excluUseAr) 필드가 없어 연면적(totalFloorAr)으로 대체한다.
+        return aggregator.toSnapshots(
+                itemsByLawdCode, BuildingType.DETACHED_HOUSE, MolitDetachedHouseRentItem::totalFloorAr);
     }
 
     @Override

@@ -45,13 +45,41 @@
 
 .target-summary,
 .result-summary,
-.housing-cost-calculator {
+.housing-cost-calculator,
+.nearest-transaction-panel {
     margin-bottom: 18px;
     padding: 20px 22px;
     background: white;
     border: 1px solid var(--line);
     border-radius: 18px;
 }
+
+.nearest-transaction-card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 10px;
+}
+.nearest-transaction-chip {
+    align-self: flex-start;
+    padding: 6px 10px;
+    color: var(--blue);
+    background: var(--blue-soft);
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+}
+.nearest-transaction-location { margin: 0; color: var(--navy); font-size: 15px; font-weight: 700; }
+.nearest-transaction-price { margin: 0; color: #344054; font-size: 14px; }
+.nearest-transaction-notice {
+    margin: 12px 0 0;
+    padding: 10px 12px;
+    color: #475467;
+    background: #f8fafc;
+    border-radius: 10px;
+    font-size: 12px;
+}
+.nearest-transaction-empty { margin: 10px 0 0; color: var(--muted); font-size: 13px; }
 
 .housing-cost-calculator { margin-bottom: 18px; }
 .calculator-heading {

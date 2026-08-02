@@ -17,6 +17,8 @@
     const utilitiesInput = document.getElementById("calculator-utilities");
     const calculatorMonthlyRent = document.getElementById("calculator-monthly-rent");
     const housingCostNotice = document.getElementById("housing-cost-notice");
+    const nearestTransactionSection = document.getElementById("nearest-transaction-section");
+    const nearestTransactionContent = document.getElementById("nearest-transaction-content");
     let currentScenario = null;
 
     const fieldLabels = {
@@ -84,7 +86,13 @@
             if (!response.ok) {
                 throw new Error(await responseMessage(response));
             }
-            renderResults(await response.json());
+            const payload = await response.json();
+            if (mode === "FULL") {
+                renderResults(payload.recommendationResult);
+                renderNearestTransaction(payload.nearestMarketTransaction);
+            } else {
+                renderResults(payload);
+            }
         } catch (error) {
             console.error("대출상품 추천 요청에 실패했습니다.", error);
             showError(error.message || "잠시 후 다시 시도해 주세요.");
@@ -313,6 +321,44 @@
                 textElement("span", "target-chip", value)));
         if (calculatorMonthlyRent) {
             calculatorMonthlyRent.textContent = formatWon(scenario.monthlyRent);
+        }
+    }
+
+    function renderNearestTransaction(transaction) {
+        if (!nearestTransactionSection || !nearestTransactionContent) return;
+        nearestTransactionSection.hidden = false;
+        nearestTransactionContent.replaceChildren();
+
+        if (!transaction) {
+            nearestTransactionContent.appendChild(textElement("p", "nearest-transaction-empty",
+                    "입력하신 조건과 비교할 만한 실거래 데이터가 없습니다."));
+            return;
+        }
+
+        const card = element("div", "nearest-transaction-card");
+        card.append(
+                textElement("span", "nearest-transaction-chip",
+                        `${buildingTypeLabel(transaction.buildingType)} · ${
+                                transaction.housingType === "JEONSE" ? "전세" : "월세"}`),
+                textElement("p", "nearest-transaction-location",
+                        `${transaction.region} · 전용면적 ${transaction.exclusiveArea}㎡ · ${
+                                transaction.dealYearMonth} 거래`),
+                textElement("p", "nearest-transaction-price",
+                        transaction.housingType === "WOLSE"
+                                ? `보증금 ${formatWon(transaction.deposit)} · 월세 ${formatWon(transaction.monthlyRent)}`
+                                : `전세보증금 ${formatWon(transaction.deposit)}`));
+        nearestTransactionContent.appendChild(card);
+        nearestTransactionContent.appendChild(textElement("p", "nearest-transaction-notice",
+                "실제 국토교통부 실거래 신고 자료 중 전용면적이 가장 비슷한 1건입니다. 예측값이 아닙니다."));
+    }
+
+    function buildingTypeLabel(buildingType) {
+        switch (buildingType) {
+            case "APARTMENT": return "아파트";
+            case "OFFICETEL": return "오피스텔";
+            case "DETACHED_HOUSE": return "단독·다가구";
+            case "ROW_HOUSE": return "연립·다세대";
+            default: return buildingType;
         }
     }
 
