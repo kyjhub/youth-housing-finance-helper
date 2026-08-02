@@ -57,15 +57,6 @@ button, input, select { font: inherit; }
     background: linear-gradient(135deg, var(--blue), var(--mint));
 }
 
-.prototype-badge {
-    padding: 7px 11px;
-    color: var(--blue);
-    background: var(--blue-soft);
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 700;
-}
-
 main { padding: 58px 20px 100px; }
 
 .hero, .form-shell {
@@ -295,7 +286,6 @@ input:user-invalid, select:user-invalid { border-color: var(--danger); }
 }
 
 @media (max-width: 680px) {
-    .prototype-badge { display: none; }
     main { padding: 36px 14px 70px; }
     .field-grid, .checkbox-grid, .action-buttons { grid-template-columns: 1fr; }
     .field-half { width: 100%; }
