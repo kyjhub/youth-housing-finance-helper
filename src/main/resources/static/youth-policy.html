@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="신청자 조건에 맞는 청년 주거정책 추천을 위한 정보 입력 화면">
+    <title>청년정책 추천 | 청년 주거 금융 도우미</title>
+    <link rel="stylesheet" href="/css/applicant.css">
+    <link rel="stylesheet" href="/css/youth-policy.css">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="/" aria-label="청년 주거 금융 도우미 홈">
+        <span class="brand-mark" aria-hidden="true">Y</span>
+        <span>청년 주거 금융 도우미</span>
+    </a>
+    <span class="prototype-badge">검증용 프로토타입</span>
+</header>
+
+<main>
+    <section class="hero policy-hero" aria-labelledby="page-title">
+        <p class="eyebrow">청년 주거정책 추천</p>
+        <h1 id="page-title">나에게 맞는 청년정책을<br>확인해 보세요.</h1>
+        <p class="hero-description">
+            온통청년에서 수집한 주거 관련 정책 중 나이·소득·지역·혼인·취업·학력·전공 조건이
+            맞는 정책을 찾아드립니다. 홈에서 입력했다면 생년월일·연소득·혼인 상태를 자동으로 불러옵니다.
+            최종 신청 자격은 정책의 공식 안내에서 다시 확인해 주세요.
+        </p>
+    </section>
+
+    <form id="youth-policy-form" class="form-shell" novalidate>
+        <div id="form-message" class="message" role="alert" hidden></div>
+
+        <section class="form-section" aria-labelledby="policy-applicant-title">
+            <div class="section-heading">
+                <span class="section-number">01</span>
+                <div>
+                    <h2 id="policy-applicant-title">신청자 정보</h2>
+                    <p>정책의 주요 신청자격을 확인하기 위한 항목입니다.</p>
+                </div>
+            </div>
+
+            <div class="field-grid">
+                <div class="field">
+                    <label for="policy-birth-date">생년월일 <span class="required">필수</span></label>
+                    <input id="policy-birth-date" name="birthDate" type="date" required>
+                </div>
+                <div class="field">
+                    <label for="policy-annual-income">연소득 <span class="required">필수</span></label>
+                    <div class="input-with-unit">
+                        <input id="policy-annual-income" name="annualIncome" class="money-input"
+                               type="number" min="0" step="10000" inputmode="numeric" required>
+                        <span>원</span>
+                    </div>
+                    <small id="policy-income-preview" class="money-preview"></small>
+                </div>
+                <div class="field">
+                    <label for="policy-region">거주지역 <span class="required">필수</span></label>
+                    <select id="policy-region" name="regionCode" required disabled>
+                        <option value="">지역 목록을 불러오는 중입니다</option>
+                    </select>
+                    <small>지역명으로 선택하며 정책 판정에는 5자리 법정 시군구 코드를 사용합니다.</small>
+                </div>
+                <div class="field">
+                    <label for="policy-marriage-status">혼인 상태 <span class="required">필수</span></label>
+                    <select id="policy-marriage-status" name="marriageStatus" required>
+                        <option value="">선택해 주세요</option>
+                        <option value="MARRIED">기혼</option>
+                        <option value="SINGLE">미혼</option>
+                    </select>
+                </div>
+            </div>
+        </section>
+
+        <section class="form-section" aria-labelledby="policy-qualification-title">
+            <div class="section-heading">
+                <span class="section-number">02</span>
+                <div>
+                    <h2 id="policy-qualification-title">취업·학력·전공 정보</h2>
+                    <p>화면에는 온통청년 코드표의 코드 내용을 표시합니다.</p>
+                </div>
+            </div>
+
+            <div class="field-grid">
+                <div class="field">
+                    <label for="policy-employment-status">취업 상태 <span class="required">필수</span></label>
+                    <select id="policy-employment-status" name="employmentStatus" required>
+                        <option value="">선택해 주세요</option>
+                        <option value="EMPLOYED">재직자</option>
+                        <option value="SELF_EMPLOYED">자영업자</option>
+                        <option value="UNEMPLOYED">미취업자</option>
+                        <option value="FREELANCER">프리랜서</option>
+                        <option value="DAY_LABORER">일용근로자</option>
+                        <option value="PROSPECTIVE_ENTREPRENEUR">(예비)창업자</option>
+                        <option value="SHORT_TERM_WORKER">단기근로자</option>
+                        <option value="FARMER">영농종사자</option>
+                        <option value="OTHER">기타</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="policy-education-level">학력 <span class="required">필수</span></label>
+                    <select id="policy-education-level" name="educationLevel" required>
+                        <option value="">선택해 주세요</option>
+                        <option value="BELOW_HIGH_SCHOOL">고졸 미만</option>
+                        <option value="HIGH_SCHOOL_ENROLLED">고교 재학</option>
+                        <option value="HIGH_SCHOOL_EXPECTED">고졸 예정</option>
+                        <option value="HIGH_SCHOOL_GRADUATE">고교 졸업</option>
+                        <option value="UNIVERSITY_ENROLLED">대학 재학</option>
+                        <option value="UNIVERSITY_EXPECTED">대학 예정</option>
+                        <option value="UNIVERSITY_GRADUATE">대학 졸업</option>
+                        <option value="GRADUATE_SCHOOL">석·박사</option>
+                        <option value="OTHER">기타</option>
+                    </select>
+                </div>
+                <div class="field field-half">
+                    <label for="policy-major">전공 <span class="required">필수</span></label>
+                    <select id="policy-major" name="major" required>
+                        <option value="">선택해 주세요</option>
+                        <option value="HUMANITIES">인문계열</option>
+                        <option value="SOCIAL_SCIENCE">사회계열</option>
+                        <option value="BUSINESS">상경계열</option>
+                        <option value="SCIENCE">이학계열</option>
+                        <option value="ENGINEERING">공학계열</option>
+                        <option value="ARTS_SPORTS">예체능계열</option>
+                        <option value="AGRICULTURE">농산업계열</option>
+                        <option value="OTHER">기타·해당 없음</option>
+                    </select>
+                </div>
+            </div>
+        </section>
+
+        <section class="form-actions policy-actions" aria-labelledby="policy-next-title">
+            <div>
+                <h2 id="policy-next-title">입력한 조건으로 정책을 찾아볼까요?</h2>
+                <p>추천 결과에는 정책 설명, 지원 내용, 신청 방법과 공식 링크를 표시합니다.</p>
+            </div>
+            <div class="action-buttons policy-action-buttons">
+                <a class="button secondary" href="/">← 대출상품 추천으로 돌아가기</a>
+                <button class="button policy" type="submit">청년정책 추천 결과 보기 →</button>
+            </div>
+        </section>
+    </form>
+</main>
+
+<script src="/js/youth-policy.js?v=20260802-1" defer></script>
+</body>
+</html>

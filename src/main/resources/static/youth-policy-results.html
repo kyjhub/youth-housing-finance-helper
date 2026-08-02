@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="신청자 조건에 맞는 청년 주거정책 추천 결과">
+    <title>청년정책 추천 결과 | 청년 주거 금융 도우미</title>
+    <link rel="stylesheet" href="/css/applicant.css">
+    <link rel="stylesheet" href="/css/loan-results.css">
+    <link rel="stylesheet" href="/css/youth-policy.css">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="/" aria-label="청년 주거 금융 도우미 홈">
+        <span class="brand-mark" aria-hidden="true">Y</span>
+        <span>청년 주거 금융 도우미</span>
+    </a>
+    <span class="prototype-badge">검증용 프로토타입</span>
+</header>
+
+<main>
+    <section class="hero result-hero" aria-labelledby="page-title">
+        <p class="eyebrow">청년 주거정책 추천 결과</p>
+        <h1 id="page-title">입력한 조건에 맞는<br>청년정책입니다.</h1>
+        <p class="hero-description">
+            API의 구조화된 주요 조건으로 일차 선별한 결과입니다. 세부 조건과 모집 상태는 반드시 공식 안내에서 확인해 주세요.
+        </p>
+    </section>
+
+    <section class="results-shell" aria-live="polite">
+        <div id="policy-loading" class="result-state">
+            <span class="spinner" aria-hidden="true"></span>
+            <strong>조건에 맞는 청년정책을 찾고 있습니다.</strong>
+        </div>
+        <div id="policy-error" class="result-state error-state" hidden>
+            <strong>추천 결과를 불러오지 못했습니다.</strong>
+            <p id="policy-error-message"></p>
+            <button id="retry-policy" class="button primary" type="button">다시 시도</button>
+        </div>
+        <div id="policy-content" hidden>
+            <div class="result-summary">
+                <div>
+                    <p class="summary-label">신청자 조건상 추천 정책</p>
+                    <p><strong id="policy-count">0</strong>개 정책을 찾았습니다.</p>
+                </div>
+                <p class="summary-notice">추천되었더라도 자연어로 기재된 추가 자격과 참여 제한 조건은 공식 페이지에서 확인해야 합니다.</p>
+            </div>
+            <div id="policy-list" class="result-list"></div>
+            <div id="policy-empty" class="result-state" hidden>
+                <strong>현재 입력 조건으로 추천되는 정책이 없습니다.</strong>
+                <p>입력 정보를 다시 확인하거나 온통청년의 공식 정책 검색을 이용해 주세요.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="result-actions policy-result-actions">
+        <a class="button secondary outlined" href="/youth-policy.html">← 청년정책 정보 수정</a>
+        <a class="button primary" href="/">대출상품 추천으로 이동 →</a>
+    </section>
+</main>
+
+<script src="/js/youth-policy-results.js" defer></script>
+</body>
+</html>

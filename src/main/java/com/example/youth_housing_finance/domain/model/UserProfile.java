@@ -9,7 +9,7 @@ public record UserProfile(
         int age,
         BigDecimal annualIncome,
         BigDecimal cashAssets,
-        String region,
+        String regionCode,
         HouseholdType householdType,
         HousingType desiredHousingType,
         MarriageStatus marriageStatus,

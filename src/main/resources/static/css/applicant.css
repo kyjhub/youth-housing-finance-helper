@@ -254,19 +254,27 @@ input:user-invalid, select:user-invalid { border-color: var(--danger); }
 .form-actions h2 { color: white; }
 .form-actions p { color: #c9d3ee; }
 .action-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.home-action-buttons { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .button {
     min-height: 54px;
     padding: 0 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     border: 0;
     border-radius: 14px;
     cursor: pointer;
     font-weight: 800;
+    text-align: center;
+    text-decoration: none;
     transition: transform 0.15s, background 0.2s;
 }
 .button:hover { transform: translateY(-1px); }
 .button.primary { color: white; background: var(--blue); }
 .button.primary:hover { background: var(--blue-dark); }
 .button.secondary { color: var(--navy); background: white; }
+.button.policy { color: white; background: var(--mint); }
+.button.policy:hover { background: #17836d; }
 .button:disabled { cursor: wait; opacity: 0.65; }
 
 .message {
