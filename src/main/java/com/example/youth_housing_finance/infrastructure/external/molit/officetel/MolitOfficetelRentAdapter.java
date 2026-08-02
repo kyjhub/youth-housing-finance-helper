@@ -1,7 +1,7 @@
 package com.example.youth_housing_finance.infrastructure.external.molit.officetel;
 
 import com.example.youth_housing_finance.domain.model.BuildingType;
-import com.example.youth_housing_finance.domain.model.MarketPriceReference;
+import com.example.youth_housing_finance.domain.model.MolitTransactionSnapshot;
 import com.example.youth_housing_finance.domain.port.MarketPriceProvider;
 import com.example.youth_housing_finance.infrastructure.external.molit.LawdCode;
 import com.example.youth_housing_finance.infrastructure.external.molit.MolitRentAggregator;
@@ -36,7 +36,7 @@ public class MolitOfficetelRentAdapter implements MarketPriceProvider {
     }
 
     @Override
-    public List<MarketPriceReference> fetchAll() {
+    public List<MolitTransactionSnapshot> fetchAll() {
         YearMonth referenceMonth = YearMonth.now(KOREA_ZONE);
         Map<LawdCode, List<MolitOfficetelRentItem>> itemsByLawdCode = new EnumMap<>(LawdCode.class);
 
@@ -48,7 +48,7 @@ public class MolitOfficetelRentAdapter implements MarketPriceProvider {
             itemsByLawdCode.put(lawdCode, items);
         }
 
-        return aggregator.aggregate(itemsByLawdCode, referenceMonth, BuildingType.OFFICETEL);
+        return aggregator.toSnapshots(itemsByLawdCode, BuildingType.OFFICETEL, MolitOfficetelRentItem::excluUseAr);
     }
 
     @Override

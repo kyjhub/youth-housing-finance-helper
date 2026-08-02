@@ -2,6 +2,7 @@ package com.example.youth_housing_finance.infrastructure.external.youthpolicy.re
 
 import com.example.youth_housing_finance.infrastructure.external.youthpolicy.dto.YouthPolicyItem;
 import com.example.youth_housing_finance.infrastructure.external.youthpolicy.relevance.dto.RelevanceVerdict;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.web.client.RestClient;
 
@@ -10,7 +11,11 @@ import java.util.List;
 /**
  * 임시 스모크 테스트. 실제 Claude API를 호출해 배치 1건(정책 10건)으로 관련성 분류가
  * 의도한 대로 동작하는지 눈으로 확인하기 위한 목적. 확인 후 삭제 예정.
+ *
+ * <p>{@code ./gradlew test}에 포함되면 실행 때마다 실제 API를 호출하게 되어
+ * {@code @Disabled} 처리한다. 직접 확인할 때만 이 애너테이션을 잠시 지우고 실행할 것.</p>
  */
+@Disabled("실제 Claude API를 호출하는 수동 스모크 테스트. 필요할 때만 애너테이션을 지우고 실행할 것.")
 class ManualClassifierSmokeTest {
 
     @Test
