@@ -45,6 +45,10 @@ public class YouthPolicyRecommendationService {
         if ("Y".equalsIgnoreCase(entity.getSprtTrgtAgeLmtYn())) {
             minimumAge = parseInteger(entity.getSprtTrgtMinAge(), entity.getPlcyNo(), "sprtTrgtMinAge");
             maximumAge = parseInteger(entity.getSprtTrgtMaxAge(), entity.getPlcyNo(), "sprtTrgtMaxAge");
+            if (isUnrestrictedAgeRange(minimumAge, maximumAge)) {
+                minimumAge = null;
+                maximumAge = null;
+            }
         }
 
         BigDecimal minimumAnnualIncome = null;
@@ -59,7 +63,7 @@ public class YouthPolicyRecommendationService {
         return new YouthPolicyRecommendation(
                 entity.getPlcyNo(),
                 entity.getPlcyNm(),
-                nullableJoin(" > ", entity.getLclsfNm(), entity.getMclsfNm()),
+                entity.getLclsfNm() + " > " + entity.getMclsfNm(),
                 entity.getPlcyExplnCn(),
                 entity.getPlcySprtCn(),
                 new YouthPolicyEligibility(
@@ -72,8 +76,8 @@ public class YouthPolicyRecommendationService {
                 ),
                 new YouthPolicySupportScale(
                         parseInteger(entity.getSprtSclCnt(), entity.getPlcyNo(), "sprtSclCnt"),
-                        isYes(entity.getSprtSclLmtYn()),
-                        isYes(entity.getSprtArvlSeqYn())
+                        parseYesNo(entity.getSprtSclLmtYn()),
+                        parseYesNo(entity.getSprtArvlSeqYn())
                 ),
                 new YouthPolicyBusinessPeriod(
                         blankToNull(entity.getBizPrdBgngYmd()),
@@ -103,13 +107,8 @@ public class YouthPolicyRecommendationService {
                 : entity.getSprvsnInstCdNm();
     }
 
-    private String nullableJoin(String delimiter, String... values) {
-        String joined = Stream.of(values)
-                .filter(this::hasText)
-                .map(String::trim)
-                .reduce((left, right) -> left + delimiter + right)
-                .orElse(null);
-        return blankToNull(joined);
+    private boolean isUnrestrictedAgeRange(Integer minimumAge, Integer maximumAge) {
+        return Integer.valueOf(0).equals(minimumAge) && Integer.valueOf(0).equals(maximumAge);
     }
 
     private List<String> nonBlankValues(String... values) {
@@ -123,8 +122,17 @@ public class YouthPolicyRecommendationService {
         return hasText(value) ? value.trim() : null;
     }
 
-    private boolean isYes(String value) {
-        return "Y".equalsIgnoreCase(value);
+    private Boolean parseYesNo(String value) {
+        if (!hasText(value)) {
+            return null;
+        }
+        if ("Y".equalsIgnoreCase(value.trim())) {
+            return true;
+        }
+        if ("N".equalsIgnoreCase(value.trim())) {
+            return false;
+        }
+        return null;
     }
 
     private boolean hasText(String value) {

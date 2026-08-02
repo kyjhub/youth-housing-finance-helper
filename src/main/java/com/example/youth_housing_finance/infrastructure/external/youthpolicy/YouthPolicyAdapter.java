@@ -48,9 +48,14 @@ public class YouthPolicyAdapter implements ExternalDataSyncPort {
 
     private static final int PAGE_SIZE = 300;
     private static final BigDecimal TEN_THOUSAND = new BigDecimal("10000");
+    private static final String INCOME_UNRESTRICTED_CODE = "0043001";
     private static final String ANNUAL_INCOME_CODE = "0043002";
     private static final String SPECIFIC_PERIOD_CODE = "0057001";
     private static final String CLOSED_PERIOD_CODE = "0057003";
+    private static final String MARRIAGE_UNRESTRICTED_CODE = "0055003";
+    private static final String EMPLOYMENT_UNRESTRICTED_CODE = "0013010";
+    private static final String EDUCATION_UNRESTRICTED_CODE = "0049010";
+    private static final String MAJOR_UNRESTRICTED_CODE = "0011009";
     private static final ZoneId KOREA_ZONE = ZoneId.of("Asia/Seoul");
     private static final DateTimeFormatter APPLICATION_DATE_FORMAT = DateTimeFormatter.BASIC_ISO_DATE;
 
@@ -189,13 +194,16 @@ public class YouthPolicyAdapter implements ExternalDataSyncPort {
         if ("Y".equalsIgnoreCase(item.sprtTrgtAgeLmtYn())) {
             Integer minAge = parseInteger(item.sprtTrgtMinAge(), item.plcyNo(), "sprtTrgtMinAge");
             Integer maxAge = parseInteger(item.sprtTrgtMaxAge(), item.plcyNo(), "sprtTrgtMaxAge");
-            if (minAge != null && maxAge != null) {
+            if (isUnrestrictedAgeRange(minAge, maxAge)) {
+                log.debug("온통청년 나이 최소·최대가 모두 0이므로 나이 제한을 적용하지 않습니다. plcyNo={}",
+                        item.plcyNo());
+            } else if (minAge != null && maxAge != null) {
                 combined = combined.and(new AgeRangeRule(minAge, maxAge));
             }
         }
 
         // 연소득 규칙
-        if (ANNUAL_INCOME_CODE.equals(item.earnCndSeCd())) {
+        if (shouldApplyAnnualIncomeRule(item.earnCndSeCd())) {
             BigDecimal minIncome = parseDecimal(item.earnMinAmt(), item.plcyNo(), "earnMinAmt");
             BigDecimal maxIncome = parseDecimal(item.earnMaxAmt(), item.plcyNo(), "earnMaxAmt");
             if (minIncome != null && minIncome.signum() > 0) {
@@ -226,24 +234,36 @@ public class YouthPolicyAdapter implements ExternalDataSyncPort {
     }
 
     private EligibilityRule addMarriageRule(EligibilityRule combined, String rawCodes) {
+        if (containsCode(rawCodes, MARRIAGE_UNRESTRICTED_CODE)) {
+            return combined;
+        }
         Set<MarriageStatus> values = mapCodes(rawCodes, MARRIAGE_CODES, MarriageStatus.class);
         return values.isEmpty() || values.contains(MarriageStatus.ANY)
                 ? combined : combined.and(new MarriageStatusRule(values));
     }
 
     private EligibilityRule addEmploymentRule(EligibilityRule combined, String rawCodes) {
+        if (containsCode(rawCodes, EMPLOYMENT_UNRESTRICTED_CODE)) {
+            return combined;
+        }
         Set<EmploymentStatus> values = mapCodes(rawCodes, EMPLOYMENT_CODES, EmploymentStatus.class);
         return values.isEmpty() || values.contains(EmploymentStatus.ANY)
                 ? combined : combined.and(new EmploymentStatusRule(values));
     }
 
     private EligibilityRule addEducationRule(EligibilityRule combined, String rawCodes) {
+        if (containsCode(rawCodes, EDUCATION_UNRESTRICTED_CODE)) {
+            return combined;
+        }
         Set<EducationLevel> values = mapCodes(rawCodes, EDUCATION_CODES, EducationLevel.class);
         return values.isEmpty() || values.contains(EducationLevel.ANY)
                 ? combined : combined.and(new EducationLevelRule(values));
     }
 
     private EligibilityRule addMajorRule(EligibilityRule combined, String rawCodes) {
+        if (containsCode(rawCodes, MAJOR_UNRESTRICTED_CODE)) {
+            return combined;
+        }
         Set<Major> values = mapCodes(rawCodes, MAJOR_CODES, Major.class);
         return values.isEmpty() || values.contains(Major.ANY)
                 ? combined : combined.and(new MajorRule(values));
@@ -263,6 +283,21 @@ public class YouthPolicyAdapter implements ExternalDataSyncPort {
                 .map(String::trim)
                 .filter(this::hasText)
                 .collect(Collectors.toCollection(LinkedHashSet::new));
+    }
+
+    boolean containsCode(String rawCodes, String expectedCode) {
+        return parseCodes(rawCodes).contains(expectedCode);
+    }
+
+    boolean isUnrestrictedAgeRange(Integer minAge, Integer maxAge) {
+        return Integer.valueOf(0).equals(minAge) && Integer.valueOf(0).equals(maxAge);
+    }
+
+    boolean shouldApplyAnnualIncomeRule(String incomeConditionCode) {
+        if (INCOME_UNRESTRICTED_CODE.equals(incomeConditionCode)) {
+            return false;
+        }
+        return ANNUAL_INCOME_CODE.equals(incomeConditionCode);
     }
 
     private boolean hasText(String value) {

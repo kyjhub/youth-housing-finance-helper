@@ -62,6 +62,8 @@
         if (policy.supportDetails) {
             main.appendChild(infoSection("지원 내용", policy.supportDetails));
         }
+        const supportScale = supportScaleText(policy.supportScale);
+        if (supportScale) main.appendChild(infoSection("지원 규모", supportScale));
         const qualification = qualificationText(policy.eligibility);
         if (qualification) main.appendChild(infoSection("주요 신청자격", qualification));
         if (policy.eligibility?.additionalConditions) {
@@ -109,6 +111,21 @@
             const maximum = eligibility.maximumAnnualIncome == null
                     ? "제한 없음" : formatWon(eligibility.maximumAnnualIncome);
             values.push(`연소득: ${minimum} ~ ${maximum}`);
+        }
+        return values.join("\n");
+    }
+
+    function supportScaleText(supportScale) {
+        if (!supportScale) return "";
+        const values = [];
+        if (supportScale.count != null) {
+            values.push(`지원 인원: ${Number(supportScale.count).toLocaleString("ko-KR")}명`);
+        }
+        if (supportScale.limited != null) {
+            values.push(`지원 규모 제한: ${supportScale.limited ? "있음" : "없음"}`);
+        }
+        if (supportScale.firstComeFirstServed != null) {
+            values.push(`선착순 여부: ${supportScale.firstComeFirstServed ? "선착순" : "선착순 아님"}`);
         }
         return values.join("\n");
     }
