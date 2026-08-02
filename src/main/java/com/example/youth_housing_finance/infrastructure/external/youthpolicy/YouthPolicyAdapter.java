@@ -48,7 +48,7 @@ public class YouthPolicyAdapter implements ExternalDataSyncPort {
 
     public static final String SOURCE_NAME = "youth-policy-api";
 
-    private static final int PAGE_SIZE = 10;
+    private static final int PAGE_SIZE = 300;
     private static final BigDecimal TEN_THOUSAND = new BigDecimal("10000");
     private static final String ANNUAL_INCOME_CODE = "0043002";
     private static final String SPECIFIC_PERIOD_CODE = "0057001";
@@ -190,6 +190,7 @@ public class YouthPolicyAdapter implements ExternalDataSyncPort {
     private EligibilityRule createEligibilityRule(YouthPolicyItem item) {
         EligibilityRule combined = profile -> true;
 
+        // 나이 규칙
         if ("Y".equalsIgnoreCase(item.sprtTrgtAgeLmtYn())) {
             Integer minAge = parseInteger(item.sprtTrgtMinAge(), item.plcyNo(), "sprtTrgtMinAge");
             Integer maxAge = parseInteger(item.sprtTrgtMaxAge(), item.plcyNo(), "sprtTrgtMaxAge");
@@ -198,6 +199,7 @@ public class YouthPolicyAdapter implements ExternalDataSyncPort {
             }
         }
 
+        // 연소득 규칙
         if (ANNUAL_INCOME_CODE.equals(item.earnCndSeCd())) {
             BigDecimal minIncome = parseDecimal(item.earnMinAmt(), item.plcyNo(), "earnMinAmt");
             BigDecimal maxIncome = parseDecimal(item.earnMaxAmt(), item.plcyNo(), "earnMaxAmt");
@@ -226,7 +228,7 @@ public class YouthPolicyAdapter implements ExternalDataSyncPort {
 
         combined = addMarriageRule(combined, item.mrgSttsCd());     // 혼인여부 규칙
         combined = addEmploymentRule(combined, item.jobCd());       // 직업 규칙
-        combined = addEducationRule(combined, item.schoolCd());     // 학력 규칙
+        combined = addEducationRule(combined, item.schoolCd());     // 학력 규칙 <- 입력이 없기 때문에 규칙에서 제외
         return addMajorRule(combined, item.plcyMajorCd());          // 전공 규칙
     }
 

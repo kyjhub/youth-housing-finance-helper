@@ -1,0 +1,242 @@
+[
+  {
+    "region": "강원특별자치도",
+    "buildingType": "APARTMENT",
+    "housingType": "JEONSE",
+    "yearMonth": "2026-07",
+    "medianDeposit": 148000000,
+    "medianMonthlyRent": 0
+  },
+  {
+    "region": "강원특별자치도",
+    "buildingType": "APARTMENT",
+    "housingType": "WOLSE",
+    "yearMonth": "2026-07",
+    "medianDeposit": 36300000,
+    "medianMonthlyRent": 220000
+  },
+  {
+    "region": "경기도",
+    "buildingType": "APARTMENT",
+    "housingType": "JEONSE",
+    "yearMonth": "2026-07",
+    "medianDeposit": 345000000.00,
+    "medianMonthlyRent": 0.00
+  },
+  {
+    "region": "경기도",
+    "buildingType": "APARTMENT",
+    "housingType": "WOLSE",
+    "yearMonth": "2026-07",
+    "medianDeposit": 50000000,
+    "medianMonthlyRent": 550000
+  },
+  {
+    "region": "경상남도",
+    "buildingType": "APARTMENT",
+    "housingType": "JEONSE",
+    "yearMonth": "2026-07",
+    "medianDeposit": 175570000.00,
+    "medianMonthlyRent": 0.00
+  },
+  {
+    "region": "경상남도",
+    "buildingType": "APARTMENT",
+    "housingType": "WOLSE",
+    "yearMonth": "2026-07",
+    "medianDeposit": 29360000.00,
+    "medianMonthlyRent": 465000.00
+  },
+  {
+    "region": "경상북도",
+    "buildingType": "APARTMENT",
+    "housingType": "JEONSE",
+    "yearMonth": "2026-07",
+    "medianDeposit": 147000000,
+    "medianMonthlyRent": 0
+  },
+  {
+    "region": "경상북도",
+    "buildingType": "APARTMENT",
+    "housingType": "WOLSE",
+    "yearMonth": "2026-07",
+    "medianDeposit": 20000000.00,
+    "medianMonthlyRent": 500000.00
+  },
+  {
+    "region": "대구광역시",
+    "buildingType": "APARTMENT",
+    "housingType": "JEONSE",
+    "yearMonth": "2026-07",
+    "medianDeposit": 250000000.00,
+    "medianMonthlyRent": 0.00
+  },
+  {
+    "region": "대구광역시",
+    "buildingType": "APARTMENT",
+    "housingType": "WOLSE",
+    "yearMonth": "2026-07",
+    "medianDeposit": 20000000.00,
+    "medianMonthlyRent": 615000.00
+  },
+  {
+    "region": "대전광역시",
+    "buildingType": "APARTMENT",
+    "housingType": "JEONSE",
+    "yearMonth": "2026-07",
+    "medianDeposit": 250000000,
+    "medianMonthlyRent": 0
+  },
+  {
+    "region": "대전광역시",
+    "buildingType": "APARTMENT",
+    "housingType": "WOLSE",
+    "yearMonth": "2026-07",
+    "medianDeposit": 50000000.00,
+    "medianMonthlyRent": 265000.00
+  },
+  {
+    "region": "부산광역시",
+    "buildingType": "APARTMENT",
+    "housingType": "JEONSE",
+    "yearMonth": "2026-07",
+    "medianDeposit": 250000000.00,
+    "medianMonthlyRent": 0.00
+  },
+  {
+    "region": "부산광역시",
+    "buildingType": "APARTMENT",
+    "housingType": "WOLSE",
+    "yearMonth": "2026-07",
+    "medianDeposit": 30000000.00,
+    "medianMonthlyRent": 500000.00
+  },
+  {
+    "region": "서울특별시",
+    "buildingType": "APARTMENT",
+    "housingType": "JEONSE",
+    "yearMonth": "2026-07",
+    "medianDeposit": 551250000,
+    "medianMonthlyRent": 0
+  },
+  {
+    "region": "서울특별시",
+    "buildingType": "APARTMENT",
+    "housingType": "WOLSE",
+    "yearMonth": "2026-07",
+    "medianDeposit": 136480000.00,
+    "medianMonthlyRent": 690000.00
+  },
+  {
+    "region": "세종특별자치시",
+    "buildingType": "APARTMENT",
+    "housingType": "JEONSE",
+    "yearMonth": "2026-07",
+    "medianDeposit": 250000000.00,
+    "medianMonthlyRent": 0.00
+  },
+  {
+    "region": "세종특별자치시",
+    "buildingType": "APARTMENT",
+    "housingType": "WOLSE",
+    "yearMonth": "2026-07",
+    "medianDeposit": 24980000,
+    "medianMonthlyRent": 800000
+  },
+  {
+    "region": "울산광역시",
+    "buildingType": "APARTMENT",
+    "housingType": "JEONSE",
+    "yearMonth": "2026-07",
+    "medianDeposit": 240000000,
+    "medianMonthlyRent": 0
+  },
+  {
+    "region": "울산광역시",
+    "buildingType": "APARTMENT",
+    "housingType": "WOLSE",
+    "yearMonth": "2026-07",
+    "medianDeposit": 22310000.00,
+    "medianMonthlyRent": 530000.00
+  },
+  {
+    "region": "인천광역시",
+    "buildingType": "APARTMENT",
+    "housingType": "JEONSE",
+    "yearMonth": "2026-07",
+    "medianDeposit": 275000000.00,
+    "medianMonthlyRent": 0.00
+  },
+  {
+    "region": "인천광역시",
+    "buildingType": "APARTMENT",
+    "housingType": "WOLSE",
+    "yearMonth": "2026-07",
+    "medianDeposit": 35500000,
+    "medianMonthlyRent": 550000
+  },
+  {
+    "region": "전북특별자치도",
+    "buildingType": "APARTMENT",
+    "housingType": "JEONSE",
+    "yearMonth": "2026-07",
+    "medianDeposit": 200000000,
+    "medianMonthlyRent": 0
+  },
+  {
+    "region": "전북특별자치도",
+    "buildingType": "APARTMENT",
+    "housingType": "WOLSE",
+    "yearMonth": "2026-07",
+    "medianDeposit": 30000000.00,
+    "medianMonthlyRent": 350000.00
+  },
+  {
+    "region": "제주특별자치도",
+    "buildingType": "APARTMENT",
+    "housingType": "JEONSE",
+    "yearMonth": "2026-07",
+    "medianDeposit": 240000000.00,
+    "medianMonthlyRent": 0.00
+  },
+  {
+    "region": "제주특별자치도",
+    "buildingType": "APARTMENT",
+    "housingType": "WOLSE",
+    "yearMonth": "2026-07",
+    "medianDeposit": 10000000,
+    "medianMonthlyRent": 500000
+  },
+  {
+    "region": "충청남도",
+    "buildingType": "APARTMENT",
+    "housingType": "JEONSE",
+    "yearMonth": "2026-07",
+    "medianDeposit": 185000000.00,
+    "medianMonthlyRent": 0.00
+  },
+  {
+    "region": "충청남도",
+    "buildingType": "APARTMENT",
+    "housingType": "WOLSE",
+    "yearMonth": "2026-07",
+    "medianDeposit": 20000000.00,
+    "medianMonthlyRent": 400000.00
+  },
+  {
+    "region": "충청북도",
+    "buildingType": "APARTMENT",
+    "housingType": "JEONSE",
+    "yearMonth": "2026-07",
+    "medianDeposit": 172500000.00,
+    "medianMonthlyRent": 0.00
+  },
+  {
+    "region": "충청북도",
+    "buildingType": "APARTMENT",
+    "housingType": "WOLSE",
+    "yearMonth": "2026-07",
+    "medianDeposit": 20000000,
+    "medianMonthlyRent": 390000
+  }
+]
