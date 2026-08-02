@@ -15,7 +15,6 @@ import com.example.youth_housing_finance.domain.rule.IncomeFloorRule;
 import com.example.youth_housing_finance.domain.rule.MajorRule;
 import com.example.youth_housing_finance.domain.rule.MarriageStatusRule;
 import com.example.youth_housing_finance.domain.rule.RegionRule;
-import com.example.youth_housing_finance.infrastructure.external.molit.LawdCode;
 import com.example.youth_housing_finance.infrastructure.external.youthpolicy.dto.YouthPolicyApiResponse;
 import com.example.youth_housing_finance.infrastructure.external.youthpolicy.dto.YouthPolicyItem;
 import com.example.youth_housing_finance.infrastructure.external.youthpolicy.relevance.HousingRelevanceClassifier;
@@ -35,7 +34,6 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static com.example.youth_housing_finance.infrastructure.external.youthpolicy.YouthPolicyValueParser.parseDecimal;
@@ -96,9 +94,6 @@ public class YouthPolicyAdapter implements ExternalDataSyncPort {
             Map.entry("0011008", Major.OTHER),
             Map.entry("0011009", Major.ANY)
     );
-    private static final Map<String, LawdCode> LAWD_CODES = Arrays.stream(LawdCode.values())
-            .collect(Collectors.toUnmodifiableMap(LawdCode::code, Function.identity()));
-
     private final YouthPolicyClient client;
     private final YouthPolicyJpaRepository youthPolicyJpaRepository;
     private final HousingRelevanceClassifier housingRelevanceClassifier;
@@ -213,22 +208,20 @@ public class YouthPolicyAdapter implements ExternalDataSyncPort {
 
         // 지역 규칙
         if (hasText(item.zipCd())) {
-            Set<String> regions = parseCodes(item.zipCd()).stream()
-                    .map(LAWD_CODES::get)
-                    .filter(java.util.Objects::nonNull)
-                    .map(LawdCode::regionGroup)
+            Set<String> regionCodes = parseCodes(item.zipCd()).stream()
+                    .filter(code -> code.matches("\\d{5}"))
                     .collect(Collectors.toCollection(LinkedHashSet::new));
-            if (regions.isEmpty()) {
-                log.warn("온통청년 지역코드 매핑 실패로 지역 규칙을 생략합니다. plcyNo={}, zipCd={}",
+            if (regionCodes.isEmpty()) {
+                log.warn("온통청년 5자리 지역코드 파싱 실패로 지역 규칙을 생략합니다. plcyNo={}, zipCd={}",
                         item.plcyNo(), item.zipCd());
             } else {
-                combined = combined.and(new RegionRule(regions));
+                combined = combined.and(new RegionRule(regionCodes));
             }
         }
 
         combined = addMarriageRule(combined, item.mrgSttsCd());     // 혼인여부 규칙
         combined = addEmploymentRule(combined, item.jobCd());       // 직업 규칙
-        combined = addEducationRule(combined, item.schoolCd());     // 학력 규칙 <- 입력이 없기 때문에 규칙에서 제외
+        combined = addEducationRule(combined, item.schoolCd());     // 학력 규칙
         return addMajorRule(combined, item.plcyMajorCd());          // 전공 규칙
     }
 

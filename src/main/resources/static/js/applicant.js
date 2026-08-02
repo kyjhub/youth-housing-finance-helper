@@ -2,6 +2,7 @@
     "use strict";
 
     const STORAGE_KEY = "loanApplicantProfile";
+    const YOUTH_POLICY_STORAGE_KEY = "youthPolicyApplicant";
     const MODE_KEY = "loanRecommendationMode";
     const form = document.getElementById("applicant-form");
     const message = document.getElementById("form-message");
@@ -82,6 +83,8 @@
                 .addEventListener("click", () => handleSubmit("APPLICANT_ONLY"));
         document.getElementById("continue-with-house")
                 .addEventListener("click", () => handleSubmit("APPLICANT_AND_TARGET_HOUSE"));
+        document.getElementById("continue-youth-policy")
+                .addEventListener("click", continueToYouthPolicy);
     }
 
     function updateConditionalFields() {
@@ -269,7 +272,6 @@
         const applicant = buildApplicant();
         sessionStorage.setItem(STORAGE_KEY, JSON.stringify(applicant));
         sessionStorage.setItem(MODE_KEY, mode);
-        showSaveStatus("신청자 정보를 이 브라우저 탭에 임시 저장했습니다.");
 
         if (mode === "APPLICANT_AND_TARGET_HOUSE") {
             try {
@@ -289,6 +291,37 @@
         }
 
         window.location.assign("/applicant-results.html");
+    }
+
+    function continueToYouthPolicy() {
+        const savedApplicant = readStoredJson(YOUTH_POLICY_STORAGE_KEY) ?? {};
+        const youthPolicyApplicant = { ...savedApplicant };
+
+        if (fields.birthDate.value) {
+            youthPolicyApplicant.birthDate = fields.birthDate.value;
+        }
+        if (fields.annualIncome.value !== "" && Number(fields.annualIncome.value) >= 0) {
+            youthPolicyApplicant.annualIncome = Number(fields.annualIncome.value);
+        }
+        if (fields.maritalStatus.value === "MARRIED") {
+            youthPolicyApplicant.marriageStatus = "MARRIED";
+        } else if (fields.maritalStatus.value === "SINGLE"
+                || fields.maritalStatus.value === "ENGAGED") {
+            youthPolicyApplicant.marriageStatus = "SINGLE";
+        }
+        sessionStorage.setItem(YOUTH_POLICY_STORAGE_KEY, JSON.stringify(youthPolicyApplicant));
+        window.location.assign("/youth-policy.html");
+    }
+
+    function readStoredJson(key) {
+        const raw = sessionStorage.getItem(key);
+        if (!raw) return null;
+        try {
+            return JSON.parse(raw);
+        } catch (error) {
+            sessionStorage.removeItem(key);
+            return null;
+        }
     }
 
     function restoreApplicant() {

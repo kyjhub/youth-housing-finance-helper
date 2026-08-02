@@ -1,0 +1,40 @@
+.policy-hero { margin-bottom: 30px; }
+
+.policy-actions { background: linear-gradient(135deg, #123b36, #1f7666); }
+.policy-action-buttons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+.policy-card .product-main { display: grid; gap: 16px; }
+.policy-card .product-topline { margin-bottom: 0; }
+.policy-category {
+    padding: 6px 10px;
+    color: #08735f;
+    background: #e9fbf6;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.policy-heading h2 { margin: 0; color: var(--navy); font-size: 22px; }
+.policy-heading p { margin: 9px 0 0; color: var(--muted); line-height: 1.65; }
+
+.policy-info {
+    padding: 16px 18px;
+    background: #f8faff;
+    border-radius: 14px;
+}
+.policy-info h3 { margin: 0 0 8px; color: var(--navy); font-size: 13px; }
+.policy-info p {
+    margin: 0;
+    color: #475467;
+    line-height: 1.65;
+    white-space: pre-line;
+}
+
+.policy-links { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 2px; }
+.policy-links .button { min-height: 44px; }
+.policy-result-actions { margin-top: 24px; }
+
+@media (max-width: 680px) {
+    .policy-action-buttons { grid-template-columns: 1fr; }
+    .policy-links { display: grid; }
+}

@@ -6,18 +6,18 @@ import java.util.Set;
 
 public class RegionRule implements EligibilityRule {
 
-    private final Set<String> allowedRegions;
+    private final Set<String> allowedRegionCodes;
 
-    public RegionRule(Set<String> allowedRegions) {
-        this.allowedRegions = Set.copyOf(allowedRegions);
+    public RegionRule(Set<String> allowedRegionCodes) {
+        this.allowedRegionCodes = Set.copyOf(allowedRegionCodes);
     }
 
-    public RegionRule(String... allowedRegions) {
-        this(Set.of(allowedRegions));
+    public RegionRule(String... allowedRegionCodes) {
+        this(Set.of(allowedRegionCodes));
     }
 
     @Override
     public boolean isSatisfiedBy(UserProfile profile) {
-        return allowedRegions.contains(profile.region());
+        return allowedRegionCodes.contains(profile.regionCode());
     }
 }
