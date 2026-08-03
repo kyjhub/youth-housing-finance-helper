@@ -23,12 +23,3 @@ app:
     service-key: ${YOUTH_POLICY_API_KEY}
   data-go-kr:
     service-key: ${DATA_GO_KR_SERVICE_KEY}
-  molit:
-    apartment-rent:
-      months-back: 4
-    officetel-rent:
-      months-back: 4
-    rowhouse-rent:
-      months-back: 4
-    detachedhouse-rent:
-      months-back: 4
