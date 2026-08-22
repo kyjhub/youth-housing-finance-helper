@@ -2,6 +2,7 @@ package com.example.youth_housing_finance.infrastructure.external.molit;
 
 import com.example.youth_housing_finance.domain.model.BuildingType;
 import com.example.youth_housing_finance.domain.model.HousingType;
+import com.example.youth_housing_finance.domain.model.LawdCode;
 import com.example.youth_housing_finance.infrastructure.external.molit.apartment.MolitAptRentClient;
 import com.example.youth_housing_finance.infrastructure.external.molit.apartment.dto.MolitAptRentItem;
 import com.example.youth_housing_finance.infrastructure.external.molit.detachedhouse.MolitDetachedHouseRentClient;

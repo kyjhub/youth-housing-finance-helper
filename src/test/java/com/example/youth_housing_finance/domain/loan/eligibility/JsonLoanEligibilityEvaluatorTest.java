@@ -10,7 +10,7 @@ import com.example.youth_housing_finance.domain.loan.model.OwnedHome;
 import com.example.youth_housing_finance.domain.loan.model.OwnedHomeType;
 import com.example.youth_housing_finance.domain.loan.model.TargetHouseType;
 import com.example.youth_housing_finance.domain.loan.model.UrbanAreaStatus;
-import com.example.youth_housing_finance.infrastructure.external.molit.LawdCode;
+import com.example.youth_housing_finance.domain.model.LawdCode;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;

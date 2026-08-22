@@ -1,9 +1,9 @@
 package com.example.youth_housing_finance.infrastructure.external.molit.officetel;
 
 import com.example.youth_housing_finance.domain.model.BuildingType;
+import com.example.youth_housing_finance.domain.model.LawdCode;
 import com.example.youth_housing_finance.domain.model.MolitTransactionSnapshot;
 import com.example.youth_housing_finance.domain.port.MarketPriceProvider;
-import com.example.youth_housing_finance.infrastructure.external.molit.LawdCode;
 import com.example.youth_housing_finance.infrastructure.external.molit.MolitRentAggregator;
 import com.example.youth_housing_finance.infrastructure.external.molit.officetel.dto.MolitOfficetelRentItem;
 import org.springframework.stereotype.Component;

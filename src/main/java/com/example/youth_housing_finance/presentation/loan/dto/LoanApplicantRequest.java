@@ -7,7 +7,7 @@ import com.example.youth_housing_finance.domain.loan.model.HouseholdRole;
 import com.example.youth_housing_finance.domain.loan.model.LoanApplicantProfile;
 import com.example.youth_housing_finance.domain.loan.model.OwnedHome;
 import com.example.youth_housing_finance.domain.loan.model.OwnedHomeType;
-import com.example.youth_housing_finance.infrastructure.external.molit.LawdCode;
+import com.example.youth_housing_finance.domain.model.LawdCode;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
