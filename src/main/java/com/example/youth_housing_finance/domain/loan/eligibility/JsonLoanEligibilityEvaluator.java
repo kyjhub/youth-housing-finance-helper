@@ -215,6 +215,7 @@ public class JsonLoanEligibilityEvaluator implements LoanEligibilityEvaluator {
         return switch (operator) {
             case "EQ" -> status(equalsExpected(actual, expected));
             case "IN" -> status(inExpected(actual, expected));
+            case "LT" -> status(compareOrdered(actual, expected) < 0);
             case "LTE" -> status(compareOrdered(actual, expected) <= 0);
             case "GT" -> status(compareOrdered(actual, expected) > 0);
             case "GTE" -> status(compareOrdered(actual, expected) >= 0);

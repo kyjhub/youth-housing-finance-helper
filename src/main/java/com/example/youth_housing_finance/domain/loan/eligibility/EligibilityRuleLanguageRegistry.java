@@ -28,8 +28,8 @@ import java.util.Set;
 @RequiredArgsConstructor
 public class EligibilityRuleLanguageRegistry {
 
-    private static final Set<String> NUMBER_OPERATORS = Set.of("EQ", "IN", "LTE", "GT", "GTE", "BETWEEN");
-    private static final Set<String> DATE_OPERATORS = Set.of("EQ", "IN", "LTE", "GT", "GTE", "BETWEEN", "WITHIN_YEARS");
+    private static final Set<String> NUMBER_OPERATORS = Set.of("EQ", "IN", "LT", "LTE", "GT", "GTE", "BETWEEN");
+    private static final Set<String> DATE_OPERATORS = Set.of("EQ", "IN", "LT", "LTE", "GT", "GTE", "BETWEEN", "WITHIN_YEARS");
     private static final Set<String> EQUALITY_OPERATORS = Set.of("EQ", "IN");
 
     private final RegulatedAreaChecker regulatedAreaChecker;
