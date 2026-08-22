@@ -27,8 +27,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class JsonLoanEligibilityEvaluatorTest {
 
-    private final JsonLoanEligibilityEvaluator evaluator =
-            new JsonLoanEligibilityEvaluator((lawdCode, regulationType) -> false);
+    private final JsonLoanEligibilityEvaluator evaluator = new JsonLoanEligibilityEvaluator(
+            new EligibilityRuleLanguageRegistry((lawdCode, regulationType) -> false));
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     @Test
@@ -76,7 +76,7 @@ class JsonLoanEligibilityEvaluatorTest {
             throws IOException {
         JsonLoanEligibilityEvaluator regulatedAreaEvaluator =
                 new JsonLoanEligibilityEvaluator(
-                        (lawdCode, regulationType) -> true);
+                        new EligibilityRuleLanguageRegistry((lawdCode, regulationType) -> true));
 
         LoanEligibilityDecision decision = regulatedAreaEvaluator.evaluate(
                 applicantWithOneHome(new OwnedHome(
@@ -98,7 +98,7 @@ class JsonLoanEligibilityEvaluatorTest {
             throws IOException {
         JsonLoanEligibilityEvaluator regulatedAreaEvaluator =
                 new JsonLoanEligibilityEvaluator(
-                        (lawdCode, regulationType) -> true);
+                        new EligibilityRuleLanguageRegistry((lawdCode, regulationType) -> true));
 
         LoanEligibilityDecision decision = regulatedAreaEvaluator.evaluate(
                 applicantWithOneHome(new OwnedHome(

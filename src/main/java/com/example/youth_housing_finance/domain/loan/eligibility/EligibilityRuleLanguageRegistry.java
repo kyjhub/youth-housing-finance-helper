@@ -11,8 +11,6 @@ import com.example.youth_housing_finance.domain.loan.model.OwnedHomeType;
 import com.example.youth_housing_finance.domain.loan.model.RegulationType;
 import com.example.youth_housing_finance.domain.loan.model.TargetHouseType;
 import com.example.youth_housing_finance.domain.loan.model.UrbanAreaStatus;
-import jakarta.annotation.PostConstruct;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.util.LinkedHashMap;
@@ -21,23 +19,24 @@ import java.util.Set;
 
 /**
  * 대출 자격요건 규칙 JSON 언어(필드/연산자/enum 값)의 단일 소스.
- * {@link JsonLoanEligibilityEvaluator}의 필드 해석 로직과, AI 규칙 추출 프롬프트,
- * 초안 검증기가 모두 이 레지스트리를 통해 동일한 필드 카탈로그를 공유한다.
+ *
+ * <p>{@link JsonLoanEligibilityEvaluator}가 값을 꺼낼 때와
+ * {@link EligibilityRuleSetValidator}가 seed 규칙을 검증할 때 같은 카탈로그를 공유한다.
+ * 규칙 필드를 추가한다는 것은 이 클래스에 {@code register(...)} 한 줄을 더하는 것이다.</p>
  */
 @Component
-@RequiredArgsConstructor
 public class EligibilityRuleLanguageRegistry {
-
-    private static final Set<String> NUMBER_OPERATORS = Set.of("EQ", "IN", "LT", "LTE", "GT", "GTE", "BETWEEN");
-    private static final Set<String> DATE_OPERATORS = Set.of("EQ", "IN", "LT", "LTE", "GT", "GTE", "BETWEEN", "WITHIN_YEARS");
-    private static final Set<String> EQUALITY_OPERATORS = Set.of("EQ", "IN");
 
     private final RegulatedAreaChecker regulatedAreaChecker;
 
     private final Map<String, EligibilityFieldDefinition> fields = new LinkedHashMap<>();
 
-    @PostConstruct
-    public void init() {
+    public EligibilityRuleLanguageRegistry(RegulatedAreaChecker regulatedAreaChecker) {
+        this.regulatedAreaChecker = regulatedAreaChecker;
+        registerFields();
+    }
+
+    private void registerFields() {
         register("AGE", FieldValueType.NUMBER, null, FieldScope.APPLICANT,
                 (applicant, scenario, applicationDate) -> applicant.birthDate() == null
                         ? null
@@ -107,12 +106,7 @@ public class EligibilityRuleLanguageRegistry {
             FieldScope scope,
             EligibilityFieldDefinition.FieldResolver resolver
     ) {
-        Set<String> allowedOperators = switch (valueType) {
-            case NUMBER -> NUMBER_OPERATORS;
-            case DATE -> DATE_OPERATORS;
-            case BOOLEAN, ENUM, STRING -> EQUALITY_OPERATORS;
-        };
-        fields.put(field, new EligibilityFieldDefinition(field, valueType, enumType, allowedOperators, scope, resolver));
+        fields.put(field, new EligibilityFieldDefinition(field, valueType, enumType, scope, resolver));
     }
 
     public EligibilityFieldDefinition fieldDefinition(String field) {

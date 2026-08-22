@@ -21,9 +21,8 @@ public class JsonLoanEligibilityEvaluator implements LoanEligibilityEvaluator {
 
     private final EligibilityRuleLanguageRegistry registry;
 
-    public JsonLoanEligibilityEvaluator(RegulatedAreaChecker regulatedAreaChecker) {
-        this.registry = new EligibilityRuleLanguageRegistry(regulatedAreaChecker);
-        this.registry.init();
+    public JsonLoanEligibilityEvaluator(EligibilityRuleLanguageRegistry registry) {
+        this.registry = registry;
     }
 
     // 사용자 정보만 평가
