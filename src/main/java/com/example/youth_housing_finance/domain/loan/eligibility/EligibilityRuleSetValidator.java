@@ -1,12 +1,5 @@
-package com.example.youth_housing_finance.domain.loan.authoring;
+package com.example.youth_housing_finance.domain.loan.eligibility;
 
-import com.example.youth_housing_finance.domain.loan.eligibility.EligibilityFieldDefinition;
-import com.example.youth_housing_finance.domain.loan.eligibility.EligibilityRuleLanguageRegistry;
-import com.example.youth_housing_finance.domain.loan.eligibility.FieldScope;
-import com.example.youth_housing_finance.domain.loan.eligibility.JsonLoanEligibilityEvaluator;
-import com.example.youth_housing_finance.domain.loan.model.EligibilityRuleSet;
-import com.example.youth_housing_finance.domain.loan.model.LoanApplicantProfile;
-import com.example.youth_housing_finance.domain.loan.model.LoanApplicationScenario;
 import com.fasterxml.jackson.databind.JsonNode;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -17,45 +10,49 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * AI가 생성한 자격요건 규칙 초안을 결정적으로 검증한다.
- * 1) 구조 검증(노드 타입, children 구성, 최상위 APPLICANT 카테고리)
- * 2) 의미 검증(필드 존재, 필드별 허용 연산자, expectedValue 형태/enum 값 실재 여부, category 범위와 필드 scope 일치 여부)
- * 3) cautionText 존재 여부
- * 4) 신청자·시나리오 모두 null인 합성 값으로 실제 {@link JsonLoanEligibilityEvaluator}에 실행해보는 smoke 검증
+ * 손으로 작성한 자격요건 규칙 JSON이 규칙 언어에 맞는지 검사한다.
+ *
+ * <p>검사하지 않으면 오타는 요청 시점에야 드러난다. 평가기는 모르는 필드나 연산자를 만나면
+ * {@code IllegalArgumentException}을 던지는데 추천 서비스가 이를 감싸지 않으므로
+ * <b>상품 하나의 오타가 추천 API 요청 전체를 실패시킨다.</b> 게다가 그 조건이
+ * {@code ANY_OF} 안에 있으면 특정 입력에서만 재현된다.</p>
+ *
+ * <p>범위(scope) 검사는 성격이 다르고 <b>한 방향으로만</b> 적용한다. 신청자 전용 평가는
+ * {@code scenario}를 {@code null}로 두고 최상위 {@code APPLICANT} 묶음만 평가하므로,
+ * 그 안에 대상주택 필드가 있으면 값이 항상 {@code null}로 풀려 판정이
+ * {@code UNKNOWN}으로 주저앉는다 — 예외 없이 사전 진단이 무력화된다.</p>
+ *
+ * <p>반대로 {@code TARGET_HOUSE} 묶음 안의 신청자 필드는 정상이며 실제 seed가 쓰는 패턴이다.
+ * "만 25세 이상이면 전용면적 85㎡까지", "자녀 2명 이상이면 보증금 4억까지"처럼 신청자 속성이
+ * 주택 한도를 완화하는 규정이 있고, 이 조건은 대상주택을 입력해야 의미가 있으므로
+ * 사전 진단에서 묶음째 건너뛰는 것이 맞다.</p>
+ *
+ * <p>그래서 seed 적재 시점에 한 번에 잡는다.</p>
  */
 @Component
 @RequiredArgsConstructor
-public class EligibilityRuleDraftValidator {
+public class EligibilityRuleSetValidator {
 
     private static final Set<String> NODE_TYPES = Set.of("ALL_OF", "ANY_OF", "NOT", "CONDITION");
     private static final String APPLICANT_CATEGORY = "APPLICANT";
     private static final String TARGET_HOUSE_CATEGORY = "TARGET_HOUSE";
 
     private final EligibilityRuleLanguageRegistry registry;
-    private final JsonLoanEligibilityEvaluator evaluator;
 
-    public List<String> validate(JsonNode ruleDefinition, String cautionText) {
+    /** 오류 메시지 목록을 돌려준다. 비어 있으면 통과다. */
+    public List<String> validate(JsonNode ruleDefinition) {
         List<String> errors = new ArrayList<>();
-
-        if (cautionText == null || cautionText.isBlank()) {
-            errors.add("cautionText가 비어 있습니다");
-        }
 
         if (ruleDefinition == null || !ruleDefinition.isObject()) {
             errors.add("규칙 정의가 비어 있거나 객체가 아닙니다");
             return errors;
         }
 
-        validateStructure(ruleDefinition, errors, true, null);
-        if (!errors.isEmpty()) {
-            return errors;
-        }
-
-        smokeExecute(ruleDefinition, errors);
+        validateNode(ruleDefinition, errors, true, null);
         return errors;
     }
 
-    private void validateStructure(JsonNode node, List<String> errors, boolean isRoot, FieldScope inheritedScope) {
+    private void validateNode(JsonNode node, List<String> errors, boolean isRoot, FieldScope inheritedScope) {
         String type = textOrNull(node, "type");
         if (type == null || !NODE_TYPES.contains(type)) {
             errors.add("지원하지 않는 노드 타입입니다: " + type);
@@ -79,7 +76,7 @@ public class EligibilityRuleDraftValidator {
                 if (!children.isArray() || children.size() != 1) {
                     errors.add("NOT 노드는 자식을 정확히 1개 가져야 합니다");
                 } else {
-                    validateStructure(children.get(0), errors, false, scope);
+                    validateNode(children.get(0), errors, false, scope);
                 }
             }
             default -> {
@@ -88,7 +85,7 @@ public class EligibilityRuleDraftValidator {
                     errors.add(type + " 노드는 자식을 1개 이상 가져야 합니다");
                 } else {
                     for (JsonNode child : children) {
-                        validateStructure(child, errors, false, scope);
+                        validateNode(child, errors, false, scope);
                     }
                 }
             }
@@ -96,8 +93,8 @@ public class EligibilityRuleDraftValidator {
     }
 
     /**
-     * category가 "APPLICANT"/"TARGET_HOUSE"인 노드를 만나면 그 서브트리의 범위를 그 값으로 고정하고,
-     * 그 외(중첩된 다른 category나 category 없음)에는 부모로부터 물려받은 범위를 그대로 유지한다.
+     * category가 APPLICANT/TARGET_HOUSE인 노드를 만나면 그 서브트리의 범위를 그 값으로 고정하고,
+     * 그 외(중첩된 다른 category나 category 없음)에는 부모에게 물려받은 범위를 유지한다.
      */
     private FieldScope resolveScope(JsonNode node, FieldScope inheritedScope) {
         String category = textOrNull(node, "category");
@@ -142,15 +139,16 @@ public class EligibilityRuleDraftValidator {
             return;
         }
 
-        if (scope != null && definition.scope() != scope) {
-            errors.add(field + ": " + scope + " 조건 묶음 안에 " + definition.scope() + " 범위의 필드가 있습니다");
+        if (scope == FieldScope.APPLICANT && definition.scope() == FieldScope.TARGET_HOUSE) {
+            errors.add(field + ": APPLICANT 조건 묶음 안에 대상주택 필드가 있습니다"
+                    + " (신청자 전용 평가에서 항상 UNKNOWN이 됩니다)");
         }
 
         if (operator == null) {
             errors.add(field + ": operator가 없습니다");
             return;
         }
-        if (!definition.allowedOperators().contains(operator)) {
+        if (!definition.valueType().allowedOperators().contains(operator)) {
             errors.add(field + ": 허용되지 않는 연산자입니다 (" + operator + ")");
             return;
         }
@@ -238,31 +236,8 @@ public class EligibilityRuleDraftValidator {
         return false;
     }
 
-    private void smokeExecute(JsonNode ruleDefinition, List<String> errors) {
-        EligibilityRuleSet ruleSet = new EligibilityRuleSet(
-                "smoke-test", "smoke-test", 0, Set.of(), ruleDefinition, "smoke-test");
-        LoanApplicantProfile applicant = new LoanApplicantProfile(
-                null, null, null, null, null, null, null, null, null,
-                null, null, null, null, null, null, null, null, null);
-        LocalDate today = LocalDate.now();
-
-        try {
-            evaluator.evaluate(applicant, ruleSet, today);
-        } catch (RuntimeException e) {
-            errors.add("신청자 조건 실행 검증 실패: " + e.getMessage());
-        }
-
-        LoanApplicationScenario scenario = new LoanApplicationScenario(
-                null, null, null, null, null, null, null, null, null, null, null, null, null);
-        try {
-            evaluator.evaluate(applicant, scenario, ruleSet, today);
-        } catch (RuntimeException e) {
-            errors.add("신청자+대상주택 조건 실행 검증 실패: " + e.getMessage());
-        }
-    }
-
-    private String textOrNull(JsonNode node, String field) {
-        JsonNode value = node.get(field);
-        return value != null && value.isTextual() ? value.textValue() : null;
+    private String textOrNull(JsonNode node, String fieldName) {
+        JsonNode value = node.get(fieldName);
+        return value == null || !value.isTextual() ? null : value.textValue();
     }
 }

@@ -10,6 +10,4 @@ public interface EligibilityRuleSetJpaRepository
     Optional<EligibilityRuleSetEntity> findByProduct_IdAndVersion(
             String productId,
             Integer version);
-
-    Optional<EligibilityRuleSetEntity> findFirstByProduct_IdOrderByVersionDesc(String productId);
 }
