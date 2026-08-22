@@ -1,4 +1,4 @@
-package com.example.youth_housing_finance.infrastructure.external.youthpolicy;
+package com.example.youth_housing_finance.infrastructure.persistence.youthpolicy;
 
 import lombok.extern.slf4j.Slf4j;
 

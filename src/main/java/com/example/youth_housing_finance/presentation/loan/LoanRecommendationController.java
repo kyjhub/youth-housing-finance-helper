@@ -1,9 +1,9 @@
 package com.example.youth_housing_finance.presentation.loan;
 
-import com.example.youth_housing_finance.application.loan.LoanEligibilityRecommendationService;
 import com.example.youth_housing_finance.application.loan.LoanEligibilityRecommendationService.RecommendationResult;
+import com.example.youth_housing_finance.application.loan.LoanEligibilityRecommendationService;
+import com.example.youth_housing_finance.application.markettransaction.NearestMolitTransactionService;
 import com.example.youth_housing_finance.domain.model.MolitTransaction;
-import com.example.youth_housing_finance.domain.service.NearestMolitTransactionService;
 import com.example.youth_housing_finance.presentation.loan.dto.LoanApplicantRequest;
 import com.example.youth_housing_finance.presentation.loan.dto.LoanApplicationScenarioRequest;
 import lombok.RequiredArgsConstructor;

@@ -1,15 +1,15 @@
-package com.example.youth_housing_finance.domain.service;
+package com.example.youth_housing_finance.application.markettransaction;
 
 import com.example.youth_housing_finance.domain.loan.model.LegalDongCode;
 import com.example.youth_housing_finance.domain.loan.model.LoanHousingType;
 import com.example.youth_housing_finance.domain.loan.model.TargetHouseType;
 import com.example.youth_housing_finance.domain.model.BuildingType;
 import com.example.youth_housing_finance.domain.model.HousingType;
+import com.example.youth_housing_finance.domain.model.LawdCode;
 import com.example.youth_housing_finance.domain.model.MolitTransaction;
-import com.example.youth_housing_finance.infrastructure.external.molit.LawdCode;
-import com.example.youth_housing_finance.infrastructure.persistence.MolitTransactionEntity;
-import com.example.youth_housing_finance.infrastructure.persistence.MolitTransactionJpaRepository;
-import com.example.youth_housing_finance.infrastructure.persistence.MolitTransactionMapper;
+import com.example.youth_housing_finance.infrastructure.persistence.molit.MolitTransactionEntity;
+import com.example.youth_housing_finance.infrastructure.persistence.molit.MolitTransactionJpaRepository;
+import com.example.youth_housing_finance.infrastructure.persistence.molit.MolitTransactionMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

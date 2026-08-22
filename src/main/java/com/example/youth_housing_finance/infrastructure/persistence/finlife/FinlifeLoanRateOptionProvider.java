@@ -1,4 +1,4 @@
-package com.example.youth_housing_finance.infrastructure.external.finlife;
+package com.example.youth_housing_finance.infrastructure.persistence.finlife;
 
 import com.example.youth_housing_finance.domain.loan.calculation.LoanRateOption;
 import com.example.youth_housing_finance.domain.loan.calculation.LoanRateOptionProvider;

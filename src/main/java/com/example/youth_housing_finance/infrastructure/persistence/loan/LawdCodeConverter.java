@@ -1,6 +1,6 @@
 package com.example.youth_housing_finance.infrastructure.persistence.loan;
 
-import com.example.youth_housing_finance.infrastructure.external.molit.LawdCode;
+import com.example.youth_housing_finance.domain.model.LawdCode;
 import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
 

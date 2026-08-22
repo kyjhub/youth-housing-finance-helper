@@ -1,4 +1,4 @@
-package com.example.youth_housing_finance.infrastructure.external.finlife;
+package com.example.youth_housing_finance.infrastructure.persistence.finlife;
 
 import com.example.youth_housing_finance.infrastructure.external.finlife.dto.FinlifeLoanBaseItem;
 import com.example.youth_housing_finance.infrastructure.external.finlife.dto.FinlifeLoanOptionItem;

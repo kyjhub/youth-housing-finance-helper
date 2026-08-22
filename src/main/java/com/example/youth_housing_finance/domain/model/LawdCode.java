@@ -1,4 +1,4 @@
-package com.example.youth_housing_finance.infrastructure.external.molit;
+package com.example.youth_housing_finance.domain.model;
 
 /**
  * 국토교통부 API의 시군구 조회 코드다.

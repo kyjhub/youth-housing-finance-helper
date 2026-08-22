@@ -1,45 +1,33 @@
-package com.example.youth_housing_finance.domain.service;
+package com.example.youth_housing_finance.infrastructure.persistence.youthpolicy;
 
-import com.example.youth_housing_finance.domain.model.UserProfile;
 import com.example.youth_housing_finance.domain.model.YouthPolicyApplication;
 import com.example.youth_housing_finance.domain.model.YouthPolicyBusinessPeriod;
 import com.example.youth_housing_finance.domain.model.YouthPolicyEligibility;
 import com.example.youth_housing_finance.domain.model.YouthPolicyRecommendation;
 import com.example.youth_housing_finance.domain.model.YouthPolicySupportScale;
-import com.example.youth_housing_finance.domain.rule.PolicyEligibilityRegistry;
-import com.example.youth_housing_finance.infrastructure.external.youthpolicy.YouthPolicyEntity;
-import com.example.youth_housing_finance.infrastructure.external.youthpolicy.YouthPolicyAdapter;
-import com.example.youth_housing_finance.infrastructure.external.youthpolicy.YouthPolicyJpaRepository;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.stream.Stream;
 
-import static com.example.youth_housing_finance.infrastructure.external.youthpolicy.YouthPolicyValueParser.joinNonBlank;
-import static com.example.youth_housing_finance.infrastructure.external.youthpolicy.YouthPolicyValueParser.parseDecimal;
-import static com.example.youth_housing_finance.infrastructure.external.youthpolicy.YouthPolicyValueParser.parseInteger;
+import static com.example.youth_housing_finance.infrastructure.persistence.youthpolicy.YouthPolicyValueParser.joinNonBlank;
+import static com.example.youth_housing_finance.infrastructure.persistence.youthpolicy.YouthPolicyValueParser.parseDecimal;
+import static com.example.youth_housing_finance.infrastructure.persistence.youthpolicy.YouthPolicyValueParser.parseInteger;
 
-@Service
-@RequiredArgsConstructor
-public class YouthPolicyRecommendationService {
+/**
+ * 온통청년 원본 필드를 그대로 담고 있는 {@link YouthPolicyEntity}를 도메인 record로 변환한다.
+ * 코드값("0043002" 등), "Y"/"N" 플래그, 만원 단위 금액 같은 온통청년 스키마 지식은
+ * 전부 이 클래스 안에서만 다루고 경계 밖으로 내보내지 않는다.
+ */
+public final class YouthPolicyRecommendationMapper {
 
     private static final String ANNUAL_INCOME_CODE = "0043002";
     private static final BigDecimal TEN_THOUSAND = new BigDecimal("10000");
 
-    private final YouthPolicyJpaRepository repository;
-    private final PolicyEligibilityRegistry eligibilityRegistry;
-
-    public List<YouthPolicyRecommendation> recommend(UserProfile profile) {
-        return repository.findAll().stream()
-                .filter(entity -> eligibilityRegistry.isEligible(
-                        YouthPolicyAdapter.SOURCE_NAME, entity.getPlcyNo(), profile))
-                .map(this::toRecommendation)
-                .toList();
+    private YouthPolicyRecommendationMapper() {
     }
 
-    private YouthPolicyRecommendation toRecommendation(YouthPolicyEntity entity) {
+    public static YouthPolicyRecommendation toDomain(YouthPolicyEntity entity) {
         Integer minimumAge = null;
         Integer maximumAge = null;
         if ("Y".equalsIgnoreCase(entity.getSprtTrgtAgeLmtYn())) {
@@ -97,32 +85,32 @@ public class YouthPolicyRecommendationService {
         );
     }
 
-    private BigDecimal toWon(BigDecimal amountInTenThousandWon) {
+    private static BigDecimal toWon(BigDecimal amountInTenThousandWon) {
         return amountInTenThousandWon == null ? null : amountInTenThousandWon.multiply(TEN_THOUSAND);
     }
 
-    private String providerName(YouthPolicyEntity entity) {
+    private static String providerName(YouthPolicyEntity entity) {
         return hasText(entity.getOperInstCdNm())
                 ? entity.getOperInstCdNm()
                 : entity.getSprvsnInstCdNm();
     }
 
-    private boolean isUnrestrictedAgeRange(Integer minimumAge, Integer maximumAge) {
+    private static boolean isUnrestrictedAgeRange(Integer minimumAge, Integer maximumAge) {
         return Integer.valueOf(0).equals(minimumAge) && Integer.valueOf(0).equals(maximumAge);
     }
 
-    private List<String> nonBlankValues(String... values) {
+    private static List<String> nonBlankValues(String... values) {
         return Stream.of(values)
-                .filter(this::hasText)
+                .filter(YouthPolicyRecommendationMapper::hasText)
                 .map(String::trim)
                 .toList();
     }
 
-    private String blankToNull(String value) {
+    private static String blankToNull(String value) {
         return hasText(value) ? value.trim() : null;
     }
 
-    private Boolean parseYesNo(String value) {
+    private static Boolean parseYesNo(String value) {
         if (!hasText(value)) {
             return null;
         }
@@ -135,7 +123,7 @@ public class YouthPolicyRecommendationService {
         return null;
     }
 
-    private boolean hasText(String value) {
+    private static boolean hasText(String value) {
         return value != null && !value.isBlank();
     }
 }

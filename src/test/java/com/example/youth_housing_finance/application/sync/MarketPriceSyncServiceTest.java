@@ -1,10 +1,10 @@
-package com.example.youth_housing_finance.application;
+package com.example.youth_housing_finance.application.sync;
 
 import com.example.youth_housing_finance.domain.model.BuildingType;
 import com.example.youth_housing_finance.domain.model.HousingType;
 import com.example.youth_housing_finance.domain.model.MolitTransactionSnapshot;
 import com.example.youth_housing_finance.domain.port.MarketPriceProvider;
-import com.example.youth_housing_finance.infrastructure.persistence.MolitTransactionJpaRepository;
+import com.example.youth_housing_finance.infrastructure.persistence.molit.MolitTransactionJpaRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 

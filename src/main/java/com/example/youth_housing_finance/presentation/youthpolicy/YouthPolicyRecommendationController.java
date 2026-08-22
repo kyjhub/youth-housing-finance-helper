@@ -1,7 +1,7 @@
 package com.example.youth_housing_finance.presentation.youthpolicy;
 
+import com.example.youth_housing_finance.application.youthpolicy.YouthPolicyRecommendationService;
 import com.example.youth_housing_finance.domain.model.YouthPolicyRecommendation;
-import com.example.youth_housing_finance.domain.service.YouthPolicyRecommendationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;

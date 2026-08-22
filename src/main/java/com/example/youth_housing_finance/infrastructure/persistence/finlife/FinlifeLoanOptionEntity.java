@@ -1,4 +1,4 @@
-package com.example.youth_housing_finance.infrastructure.external.finlife;
+package com.example.youth_housing_finance.infrastructure.persistence.finlife;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

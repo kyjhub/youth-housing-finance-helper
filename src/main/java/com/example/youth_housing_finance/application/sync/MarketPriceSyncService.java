@@ -1,9 +1,9 @@
-package com.example.youth_housing_finance.application;
+package com.example.youth_housing_finance.application.sync;
 
 import com.example.youth_housing_finance.domain.model.MolitTransactionSnapshot;
 import com.example.youth_housing_finance.domain.port.MarketPriceProvider;
-import com.example.youth_housing_finance.infrastructure.persistence.MolitTransactionJpaRepository;
-import com.example.youth_housing_finance.infrastructure.persistence.MolitTransactionMapper;
+import com.example.youth_housing_finance.infrastructure.persistence.molit.MolitTransactionJpaRepository;
+import com.example.youth_housing_finance.infrastructure.persistence.molit.MolitTransactionMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;

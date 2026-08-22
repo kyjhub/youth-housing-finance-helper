@@ -1,4 +1,4 @@
-package com.example.youth_housing_finance.application;
+package com.example.youth_housing_finance.application.sync;
 
 import com.example.youth_housing_finance.domain.port.ExternalDataSyncPort;
 import com.example.youth_housing_finance.domain.port.SyncResult;

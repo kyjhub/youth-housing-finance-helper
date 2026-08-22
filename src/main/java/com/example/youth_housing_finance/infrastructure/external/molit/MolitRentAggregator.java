@@ -2,6 +2,7 @@ package com.example.youth_housing_finance.infrastructure.external.molit;
 
 import com.example.youth_housing_finance.domain.model.BuildingType;
 import com.example.youth_housing_finance.domain.model.HousingType;
+import com.example.youth_housing_finance.domain.model.LawdCode;
 import com.example.youth_housing_finance.domain.model.MolitTransactionSnapshot;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Qualifier;

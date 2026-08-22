@@ -1,7 +1,7 @@
 package com.example.youth_housing_finance.infrastructure.persistence.loan;
 
 import com.example.youth_housing_finance.domain.loan.model.RegulationType;
-import com.example.youth_housing_finance.infrastructure.external.molit.LawdCode;
+import com.example.youth_housing_finance.domain.model.LawdCode;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;

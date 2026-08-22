@@ -18,6 +18,8 @@ import com.example.youth_housing_finance.domain.rule.RegionRule;
 import com.example.youth_housing_finance.infrastructure.external.youthpolicy.dto.YouthPolicyApiResponse;
 import com.example.youth_housing_finance.infrastructure.external.youthpolicy.dto.YouthPolicyItem;
 import com.example.youth_housing_finance.infrastructure.external.youthpolicy.relevance.HousingRelevanceClassifier;
+import com.example.youth_housing_finance.infrastructure.persistence.youthpolicy.YouthPolicyJpaRepository;
+import com.example.youth_housing_finance.infrastructure.persistence.youthpolicy.YouthPolicyMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -36,8 +38,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import static com.example.youth_housing_finance.infrastructure.external.youthpolicy.YouthPolicyValueParser.parseDecimal;
-import static com.example.youth_housing_finance.infrastructure.external.youthpolicy.YouthPolicyValueParser.parseInteger;
+import static com.example.youth_housing_finance.infrastructure.persistence.youthpolicy.YouthPolicyValueParser.parseDecimal;
+import static com.example.youth_housing_finance.infrastructure.persistence.youthpolicy.YouthPolicyValueParser.parseInteger;
 
 @Component
 @Slf4j
