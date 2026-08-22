@@ -39,6 +39,10 @@ out/
 ### Project docs ###
 /docs/
 
+### Claude Code ###
+.claude/
+CLAUDE.md
+
 ### Env ###
 .env
 .env.*
