@@ -141,8 +141,11 @@ public final class EligibilityRuleExtractionPrompt {
                 %s
 
                 [연산자 의미]
-                EQ(같음), IN(목록 중 하나), LTE/GT/GTE(이상·이하·초과), BETWEEN(min/max 사이, {"min":..,"max":..}
-                형태), WITHIN_YEARS(기준일로부터 N년 이내, 날짜 필드에만 사용)
+                EQ(같음), IN(목록 중 하나), LT(미만), LTE(이하), GT(초과), GTE(이상),
+                BETWEEN(min/max 사이, 양끝 포함, {"min":..,"max":..} 형태),
+                WITHIN_YEARS(기준일로부터 N년 이내, 날짜 필드에만 사용)
+                "미만"과 "이하", "초과"와 "이상"을 구분해 그대로 옮기세요. 값을 ±1 해서 근사하지 마세요
+                (예: "만 25세 미만"은 AGE LTE 24가 아니라 AGE LT 25).
 
                 [예시 — 반드시 이 형태를 따를 것]
                 %s

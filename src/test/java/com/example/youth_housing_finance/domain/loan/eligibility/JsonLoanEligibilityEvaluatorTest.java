@@ -137,6 +137,57 @@ class JsonLoanEligibilityEvaluatorTest {
         assertThat(decision.status()).isEqualTo(EvaluationStatus.PASS);
     }
 
+    @Test
+    void ltIsExclusiveWhileLteIsInclusiveAtTheSameBoundary() throws JsonProcessingException {
+        // 생년월일 1990-01-01, 평가일 2025-01-01 이므로 만 35세
+        LocalDate applicationDate = LocalDate.of(2025, 1, 1);
+
+        assertThat(evaluator.evaluate(emptyApplicant(), ageRuleSet("LT", 35), applicationDate).status())
+                .isEqualTo(EvaluationStatus.FAIL);
+        assertThat(evaluator.evaluate(emptyApplicant(), ageRuleSet("LTE", 35), applicationDate).status())
+                .isEqualTo(EvaluationStatus.PASS);
+    }
+
+    @Test
+    void ltPassesBelowTheBoundary() throws JsonProcessingException {
+        LoanEligibilityDecision decision = evaluator.evaluate(
+                emptyApplicant(), ageRuleSet("LT", 36), LocalDate.of(2025, 1, 1));
+
+        assertThat(decision.status()).isEqualTo(EvaluationStatus.PASS);
+    }
+
+    @Test
+    void ltOnMissingValueIsUnknownNotFail() throws JsonProcessingException {
+        LoanApplicantProfile withoutBirthDate = new LoanApplicantProfile(
+                null, null, null, null, null, null, null, null, null,
+                null, null, null, null, null, null, List.of(), null, Set.of());
+
+        LoanEligibilityDecision decision = evaluator.evaluate(
+                withoutBirthDate, ageRuleSet("LT", 35), LocalDate.of(2025, 1, 1));
+
+        assertThat(decision.status()).isEqualTo(EvaluationStatus.UNKNOWN);
+    }
+
+    private EligibilityRuleSet ageRuleSet(String operator, int expectedValue)
+            throws JsonProcessingException {
+        JsonNode ruleDefinition = objectMapper.readTree("""
+                {
+                  "type": "ALL_OF",
+                  "children": [
+                    {
+                      "type": "ALL_OF",
+                      "category": "APPLICANT",
+                      "children": [
+                        {"type": "CONDITION", "field": "AGE", "operator": "%s", "expectedValue": %d}
+                      ]
+                    }
+                  ]
+                }
+                """.formatted(operator, expectedValue));
+
+        return new EligibilityRuleSet("age-rule-v1", "TEST_PRODUCT", 1, Set.of(), ruleDefinition, "");
+    }
+
     private EligibilityRuleSet urbanAreaRuleSet()
             throws JsonProcessingException {
         JsonNode ruleDefinition = objectMapper.readTree("""

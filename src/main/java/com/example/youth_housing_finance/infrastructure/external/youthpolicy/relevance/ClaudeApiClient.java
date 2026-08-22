@@ -1,12 +1,13 @@
 package com.example.youth_housing_finance.infrastructure.external.youthpolicy.relevance;
 
 import com.example.youth_housing_finance.infrastructure.external.claude.dto.ClaudeMessageRequest;
+import com.example.youth_housing_finance.infrastructure.external.claude.dto.ClaudeMessageResponse;
 import com.example.youth_housing_finance.infrastructure.external.youthpolicy.dto.YouthPolicyItem;
-import com.example.youth_housing_finance.infrastructure.external.youthpolicy.relevance.dto.ClaudeMessageResponse;
 import com.example.youth_housing_finance.infrastructure.external.youthpolicy.relevance.dto.ClaudeToolUseBlock;
 import com.example.youth_housing_finance.infrastructure.external.youthpolicy.relevance.dto.RelevanceVerdict;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
@@ -38,14 +39,15 @@ public class ClaudeApiClient {
     public List<RelevanceVerdict> classify(List<YouthPolicyItem> policies) {
         validateConfiguration();
 
-        ClaudeMessageResponse response = restClient.post()
+        ClaudeMessageResponse<ClaudeToolUseBlock> response = restClient.post()
                 .uri(ENDPOINT)
                 .contentType(MediaType.APPLICATION_JSON)
                 .header("x-api-key", apiKey)
                 .header("anthropic-version", ANTHROPIC_VERSION)
                 .body(createRequest(policies))
                 .retrieve()
-                .body(ClaudeMessageResponse.class);
+                .body(new ParameterizedTypeReference<>() {
+                });
 
         if ("max_tokens".equals(response.stop_reason())) {
             log.error("Claude 응답이 max_tokens 한도로 잘렸습니다. batch={}건, plcyNo={}",
@@ -93,7 +95,7 @@ public class ClaudeApiClient {
         );
     }
 
-    private List<RelevanceVerdict> extractVerdicts(ClaudeMessageResponse response) {
+    private List<RelevanceVerdict> extractVerdicts(ClaudeMessageResponse<ClaudeToolUseBlock> response) {
         if (response == null || response.content() == null) {
             throw new IllegalStateException("Claude API가 빈 응답을 반환했습니다");
         }
