@@ -1,5 +1,6 @@
 package com.example.youth_housing_finance.infrastructure.persistence.loan;
 
+import com.example.youth_housing_finance.domain.loan.eligibility.EligibilityRuleSetValidator;
 import com.example.youth_housing_finance.domain.loan.model.LoanHousingType;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -29,6 +30,7 @@ public class EligibilityRuleSetSeedInitializer implements ApplicationRunner {
     private final ObjectMapper objectMapper;
     private final EligibilityRuleSetJpaRepository repository;
     private final LoanProductJpaRepository productRepository;
+    private final EligibilityRuleSetValidator validator;
 
     @Override
     @Transactional
@@ -38,6 +40,8 @@ public class EligibilityRuleSetSeedInitializer implements ApplicationRunner {
                     objectMapper.readValue(in, new TypeReference<List<SeedItem>>() {
                     });
 
+            validateAll(items);
+
             repository.saveAll(items.stream()
                     .map(this::toEntity)
                     .toList());
@@ -45,6 +49,23 @@ public class EligibilityRuleSetSeedInitializer implements ApplicationRunner {
             throw new IllegalStateException(
                     "대출 자격요건 Seed를 읽을 수 없습니다: " + SEED_PATH,
                     e);
+        }
+    }
+
+    /**
+     * 규칙 오타는 요청 시점에 발견되면 추천 API 전체를 실패시키거나(모르는 필드/연산자)
+     * 조건을 조용히 무시하게 만든다(범위 혼선). 기동 시점에 전부 모아서 실패시킨다.
+     */
+    private void validateAll(List<SeedItem> items) {
+        List<String> failures = items.stream()
+                .flatMap(item -> validator.validate(item.ruleDefinition()).stream()
+                        .map(error -> item.id() + ": " + error))
+                .toList();
+
+        if (!failures.isEmpty()) {
+            throw new IllegalStateException(
+                    "대출 자격요건 Seed 규칙이 규칙 언어에 맞지 않습니다 (" + failures.size() + "건)\n  - "
+                            + String.join("\n  - ", failures));
         }
     }
 
