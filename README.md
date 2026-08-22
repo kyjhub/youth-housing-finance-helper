@@ -20,8 +20,6 @@
 
 포트/어댑터(헥사고날 경계)는 온통청년·MOLIT·Finlife 등 **외부 데이터소스 연동에만** 적용합니다. 컨트롤러·영속성 등 나머지는 평범한 Spring 구조를 그대로 씁니다. 정책/대출/실거래 배치 동기화가 매일 외부 API를 호출해 DB에 적재하고, 실제 요청 경로는 DB만 조회해 외부 API 장애·레이트리밋에 영향받지 않도록 격리했습니다.
 
-자세한 구조는 [`docs/project-architecture.md`](docs/project-architecture.md) 참고.
-
 ```mermaid
 flowchart TD
     FE["정적 웹 프론트엔드"] --> API["Spring Boot REST API"]
@@ -85,6 +83,9 @@ flowchart TD
 - 실제 규칙은 소득 조건에 혼인·자녀 수에 따른 예외가 `ANY_OF`로 중첩되고, 면적 조건도 나이·세대주 여부에 따라 갈리는 구조까지 표현합니다.
 - 판정 결과는 `PASS`/`FAIL`/`UNKNOWN` 세 가지입니다 — 입력값이 없으면 곧바로 불합격 처리하지 않고 `UNKNOWN`으로 남겨, 사용자에게 어떤 항목을 추가로 확인해야 하는지 안내합니다.
 - 새 대출상품이 기존 규칙 구조로 표현 가능하면 **코드 변경 없이 JSON 규칙 추가만으로 확장**됩니다.
+- 규칙은 사람이 직접 작성하므로, 애플리케이션 기동 시 시드 규칙 전체를 검증합니다. 존재하지 않는 필드,
+  타입에 맞지 않는 연산자, 실재하지 않는 enum 값 등을 발견하면 오류를 모두 모아 기동을 중단시킵니다.
+  검증하지 않으면 오타가 실제 요청 시점에야 드러나고, 상품 하나의 오타가 추천 요청 전체를 실패시킵니다.
 
 ## 사용 예시
 
@@ -196,10 +197,16 @@ docker compose up --build
 ## 테스트
 
 ```bash
-./gradlew test
+./gradlew test --tests "*Test"    # 단위 테스트만 (DB 불필요)
+./gradlew test                     # 전체 (PostgreSQL 필요)
 ```
 
-테스트 메서드명은 시나리오를 설명하는 한글로 작성합니다 (예: `범위_안_나이는_통과`).
+규칙 엔진·계산 엔진·매퍼처럼 로직이 밀집한 곳을 단위 테스트로 다룹니다. 스프링 컨텍스트를 띄우는
+`YouthHousingFinanceApplicationTests`만 PostgreSQL이 필요하고, 나머지는 DB 없이 돌아갑니다.
+실제 외부 API를 호출하는 수동 스크립트성 테스트는 `@Disabled` 상태로 둡니다.
+
+시드 규칙 JSON을 수정했다면 `EligibilityRuleSetSeedValidationTest`가 DB 없이 규칙 언어 적합성을
+검사하므로 이 테스트부터 실행하면 됩니다.
 
 ## 데이터 현황
 
