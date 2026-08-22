@@ -39,6 +39,9 @@ out/
 ### Project docs ###
 /docs/
 
+### macOS ###
+.DS_Store
+
 ### Claude Code ###
 .claude/
 CLAUDE.md
