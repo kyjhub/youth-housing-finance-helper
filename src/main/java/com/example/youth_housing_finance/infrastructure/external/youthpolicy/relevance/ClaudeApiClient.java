@@ -1,7 +1,7 @@
 package com.example.youth_housing_finance.infrastructure.external.youthpolicy.relevance;
 
+import com.example.youth_housing_finance.infrastructure.external.claude.dto.ClaudeMessageRequest;
 import com.example.youth_housing_finance.infrastructure.external.youthpolicy.dto.YouthPolicyItem;
-import com.example.youth_housing_finance.infrastructure.external.youthpolicy.relevance.dto.ClaudeMessageRequest;
 import com.example.youth_housing_finance.infrastructure.external.youthpolicy.relevance.dto.ClaudeMessageResponse;
 import com.example.youth_housing_finance.infrastructure.external.youthpolicy.relevance.dto.ClaudeToolUseBlock;
 import com.example.youth_housing_finance.infrastructure.external.youthpolicy.relevance.dto.RelevanceVerdict;
@@ -62,7 +62,7 @@ public class ClaudeApiClient {
                 RelevanceClassificationPrompt.SYSTEM_PROMPT,
                 List.of(new ClaudeMessageRequest.Message(
                         "user", RelevanceClassificationPrompt.userMessage(policies))),
-                List.of(new ClaudeMessageRequest.Tool(
+                List.<Object>of(new ClaudeMessageRequest.Tool(
                         TOOL_NAME,
                         "입력된 모든 청년정책의 주거·정착 관련성 판정 결과를 보고합니다.",
                         toolInputSchema())),

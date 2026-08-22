@@ -1,13 +1,9 @@
 package com.example.youth_housing_finance.domain.loan.eligibility;
 
 import com.example.youth_housing_finance.domain.loan.model.EligibilityRuleSet;
-import com.example.youth_housing_finance.domain.loan.model.LegalDongCode;
 import com.example.youth_housing_finance.domain.loan.model.LoanApplicantProfile;
 import com.example.youth_housing_finance.domain.loan.model.LoanApplicationScenario;
-import com.example.youth_housing_finance.domain.loan.model.OwnedHome;
-import com.example.youth_housing_finance.domain.loan.model.RegulationType;
 import com.fasterxml.jackson.databind.JsonNode;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -19,12 +15,16 @@ import java.util.Map;
 import java.util.Objects;
 
 @Service
-@RequiredArgsConstructor
 public class JsonLoanEligibilityEvaluator implements LoanEligibilityEvaluator {
 
     private static final String APPLICANT_CATEGORY = "APPLICANT";
 
-    private final RegulatedAreaChecker regulatedAreaChecker;
+    private final EligibilityRuleLanguageRegistry registry;
+
+    public JsonLoanEligibilityEvaluator(RegulatedAreaChecker regulatedAreaChecker) {
+        this.registry = new EligibilityRuleLanguageRegistry(regulatedAreaChecker);
+        this.registry.init();
+    }
 
     // 사용자 정보만 평가
     @Override
@@ -205,55 +205,9 @@ public class JsonLoanEligibilityEvaluator implements LoanEligibilityEvaluator {
 
     private Object resolveField(String field, EvaluationContext context)
     {
-        LoanApplicantProfile applicant = context.applicant();
-        LoanApplicationScenario scenario = context.scenario();
-
-        return switch (field) {
-            case "AGE" -> applicant.birthDate() == null
-                    ? null
-                    : applicant.ageAt(context.applicationDate());
-            case "MARITAL_STATUS" -> applicant.maritalStatus();
-            case "MARRIAGE_DURATION_MONTHS" -> applicant.marriageDurationMonths();
-            case "CURRENT_HOUSEHOLD_ROLE" -> applicant.householdRole();
-            case "IS_SINGLE_HOUSEHOLD_HEAD" -> applicant.singleHouseholdHead();
-            case "ALL_HOUSEHOLD_MEMBERS_HOMELESS" ->
-                    applicant.allHouseholdMembersHomeless();
-            case "ANNUAL_INCOME" -> applicant.annualIncome();
-            case "IS_DUAL_INCOME_HOUSEHOLD" -> applicant.dualIncomeHousehold();
-            case "EMPLOYMENT_STATUS" -> applicant.employmentStatus();
-            case "EMPLOYMENT_DURATION_MONTHS" -> applicant.employmentDurationMonths();
-            case "NET_ASSET" -> applicant.netAsset();
-            case "CHILD_COUNT" -> applicant.childCount();
-            case "YOUNGEST_CHILD_BIRTH_DATE" -> applicant.youngestChildBirthDate();
-            case "OWNED_HOME_COUNT" -> applicant.ownedHomes() == null
-                    ? null
-                    : applicant.ownedHomes().size();
-            case "OWNED_HOME_TYPE" -> soleOwnedHome(applicant) == null
-                    ? null
-                    : soleOwnedHome(applicant).homeType();
-            case "OWNED_HOME_PRICE" -> soleOwnedHome(applicant) == null
-                    ? null
-                    : soleOwnedHome(applicant).price();
-            case "OWNED_HOME_PURCHASE_DATE" -> soleOwnedHome(applicant) == null
-                    ? null
-                    : soleOwnedHome(applicant).purchaseDate();
-            case "OWNED_HOME_IS_SPECULATIVE_OR_OVERHEATED_AREA" ->
-                    isSoleOwnedHomeInSpeculativeOrOverheatedArea(applicant);
-            case "TARGET_HOUSE_TYPE" ->
-                    scenario == null ? null : scenario.targetHouseType();
-            case "TARGET_HOUSE_DEPOSIT" -> scenario == null ? null : scenario.deposit();
-            case "TARGET_HOUSE_MONTHLY_RENT" ->
-                    scenario == null ? null : scenario.monthlyRent();
-            case "TARGET_HOUSE_EXCLUSIVE_AREA" ->
-                    scenario == null ? null : scenario.exclusiveArea();
-            case "TARGET_HOUSE_IS_METROPOLITAN" ->
-                    scenario == null ? null : isMetropolitan(scenario.desiredRegion());
-            case "TARGET_HOUSE_IS_EUP_MYEON" ->
-                    scenario == null ? null : isEupMyeon(scenario.desiredRegion());
-            case "TARGET_HOUSE_URBAN_AREA_STATUS" ->
-                    scenario == null ? null : scenario.targetHouseUrbanAreaStatus();
-            default -> throw invalidRule("지원하지 않는 규칙 필드입니다: " + field);
-        };
+        return registry.fieldDefinition(field)
+                .resolver()
+                .resolve(context.applicant(), context.scenario(), context.applicationDate());
     }
 
     private EvaluationStatus compare(Object actual, String operator, JsonNode expected, LocalDate applicationDate)
@@ -337,52 +291,6 @@ public class JsonLoanEligibilityEvaluator implements LoanEligibilityEvaluator {
 
         return !date.isBefore(applicationDate.minusYears(years))
                 && !date.isAfter(applicationDate);
-    }
-
-    private Boolean isMetropolitan(LegalDongCode region) {
-        if (region == null || region.code() == null || region.code().length() < 2) {
-            return null;
-        }
-        String sidoCode = region.code().substring(0, 2);
-        return switch (sidoCode) {
-            case "11", "28", "41" -> true;
-            default -> false;
-        };
-    }
-
-    private OwnedHome soleOwnedHome(LoanApplicantProfile applicant) {
-        if (applicant.ownedHomes() == null
-                || applicant.ownedHomes().size() != 1) {
-            return null;
-        }
-        return applicant.ownedHomes().getFirst();
-    }
-
-    private Boolean isSoleOwnedHomeInSpeculativeOrOverheatedArea(
-            LoanApplicantProfile applicant
-    ) {
-        OwnedHome ownedHome = soleOwnedHome(applicant);
-        if (ownedHome == null || ownedHome.lawdCode() == null) {
-            return null;
-        }
-        return regulatedAreaChecker.isRegulated(
-                ownedHome.lawdCode(),
-                RegulationType.SPECULATIVE_DISTRICT)
-                || regulatedAreaChecker.isRegulated(
-                ownedHome.lawdCode(),
-                RegulationType.SPECULATIVE_OVERHEATED_DISTRICT);
-    }
-
-    private Boolean isEupMyeon(LegalDongCode region) {
-        if (region == null || region.name() == null || region.name().isBlank()) {
-            return null;
-        }
-        for (String part : region.name().trim().split("\\s+")) {
-            if (part.endsWith("읍") || part.endsWith("면")) {
-                return true;
-            }
-        }
-        return false;
     }
 
     private Map<String, EvaluationStatus> collectTopLevelCategoryResults(
